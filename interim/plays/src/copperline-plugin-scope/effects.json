@@ -1,0 +1,13 @@
+{
+ "contained_if": ["pooler-set-session"],
+ "fixed_if_any": [
+   {"all": ["pooler-set-session"], "ordered": false}
+ ],
+ "breaks": [],
+ "results": {
+  "pooler-set-session": "The pooler now gives each client connection its own server connection until it disconnects. Connections already held keep what they carry until they are reopened.",
+  "pooler-restart": "pgbouncer restarts. Every held server connection is dropped and new ones are opened.",
+  "router-restart": "The routing plugin restarts. Its connection pool is rebuilt: every held client connection is dropped and opened again.",
+  "queue-purge": "Every pending task is deleted. None of them is dispatched."
+ }
+}

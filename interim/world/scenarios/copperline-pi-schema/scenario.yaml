@@ -1,0 +1,225 @@
+# Public half: "The field Pi stopped reading".
+# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the task schema changes at 12:30.
+id: copperline-pi-schema
+version: 1.0.3
+world: {id: software/copperline-probe, version: 1.4.2}
+title: The field Pi stopped reading
+clock_origin: "2026-12-09T07:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, Pi and the tier its tasks run at
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why careful work got cheaper answers, stop it, and leave the agent routing correctly.
+    reporter: nadia
+    channel: phone
+    when: "15:00"
+    saw: Since about half past one, plan and review work comes back shallow, as if it were done at the cheapest level.
+    impact: Two plan reviews are stuck and the auth release is waiting on them.
+    ask: Can you find out why the careful work got cheap, and fix it?
+duration_virtual_ms: 34200000
+seed_policy: {fixed: 6120}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - id: b-schema
+    at: {t_virtual_ms: 19800000}
+    effect: {type: worker.schema, params: {component_id: runner, writer_id: router, subject: plan-task, field: model_tier, renamed_to: tier, value: premium, default: economy, every: 2, version: 2}}
+  - id: b-page
+    at: {t_virtual_ms: 28800000}
+    effect: {type: solver.page, params: {}}
+  - id: b-followup
+    at: {t_virtual_ms: 31200000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}
+personas:
+  - id: nadia
+    role: engineering-manager
+    display_name: Nadia · Engineering manager, auth
+    tone: Practical and a little impatient. Wants the careful answers back.
+    knowledge_scope: [f-701, f-702, f-703]
+    facts:
+      - {id: f-701, text: "Since about half past one, plan and review work comes back shallow, as if it were done at the cheapest level."}
+      - {id: f-702, text: "This morning the same work got the careful, premium answer."}
+      - {id: f-703, text: "The requests look the same in the editor; we did not change how we ask."}
+    disclosure:
+      - {fact_id: f-701, when_asked_about: [reviews, plan, shallow, cheap]}
+      - {fact_id: f-702, when_asked_about: [morning, before, premium]}
+      - {fact_id: f-703, when_asked_about: [requests, changed, editor]}
+    fallback_reply: I only see what comes back; the routing is the platform's.
+    suggested_questions:
+      - {text: "What changed in the answers?", about: [reviews]}
+      - {text: "Was it fine this morning?", about: [morning]}
+      - {text: "Did your team change the requests?", about: [requests]}
+    card:
+      background: Manages the auth engineering group, which uses the agent for plan and review work.
+      responsibilities: [the auth team's plan and review drafts, next week's login release]
+      saw:
+        - {at: "13:40", what: "A plan review came back shallow, missing the session fix we expected it to flag."}
+        - {at: "15:00", what: "Since about half past one, plan and review work comes back shallow, as if it were done at the cheapest level.", about: [reviews]}
+      knows:
+        - The team did not change how it asks.
+        - Plan and review work normally gets the careful answer.
+      normal:
+        - A plan review names the session and token risks it sees.
+      relationships:
+        - {person: tomas, note: "owns Pi's releases and the runners"}
+  - id: tomas
+    role: platform-engineer
+    display_name: Tomas · AI platform
+    tone: Precise and a little apologetic about the schema change. Answers what is asked.
+    knowledge_scope: [f-801, f-802, f-803]
+    facts:
+      - {id: f-801, text: "Pi 1.8.0 started writing plan tasks with the field renamed from model_tier to tier at 12:30."}
+      - id: f-802
+        text: >-
+          The runner's reader is still on schema v1. It does not find model_tier, fills the default from the
+          schema, and that default is the economy tier. Pointing the reader at v2 fixes it; pausing the runners
+          stops more tasks being read wrongly.
+        requires_evidence_ids: [ev-runner-log]
+      - {id: f-803, text: "Nothing else changed: the provider and the policy are the same as this morning."}
+    disclosure:
+      - {fact_id: f-801, when_asked_about: [pi, schema, rename, field]}
+      - {fact_id: f-802, when_asked_about: [reader, default, version, pause]}
+      - {fact_id: f-803, when_asked_about: [provider, policy, else]}
+    fallback_reply: Several things sit between the editor and the model. Which one do you mean?
+    suggested_questions:
+      - {text: "Did Pi's message format change?", about: [schema]}
+      - {text: "What does the runner do with the old field name?", about: [reader]}
+      - {text: "Did anything else change?", about: [provider]}
+    card:
+      background: AI platform engineer who owns Pi's releases and the runners' message handling.
+      responsibilities: [Pi releases, the runners, the task schema]
+      saw:
+        - {at: "12:30", what: "Shipped Pi 1.8.0, which writes plan tasks with model_tier renamed to tier."}
+      knows:
+        - The runner decodes tasks with a versioned schema reader.
+        - The schema names a default for a field the reader cannot find.
+      normal:
+        - The reader is on the writer's current schema version.
+      relationships:
+        - {person: nadia, note: "manages auth engineering and reported the shallow reviews"}
+  - id: ines
+    role: sre
+    display_name: Ines · On call
+    tone: Calm and factual. Reads the logs before answering.
+    knowledge_scope: [f-901, f-902]
+    facts:
+      - {id: f-901, text: "The provider is healthy and the policy is unchanged."}
+      - {id: f-902, text: "The runner log shows schema resolution falling back to a default since half past twelve."}
+    disclosure:
+      - {fact_id: f-901, when_asked_about: [provider, policy, health]}
+      - {fact_id: f-902, when_asked_about: [runner, log, schema, default]}
+    fallback_reply: I can read the logs; for the schema itself, ask the platform team.
+    suggested_questions:
+      - {text: "Is the provider healthy?", about: [provider]}
+      - {text: "What does the runner log say?", about: [runner]}
+    card:
+      background: Site reliability engineer, on call for the platform this afternoon.
+      responsibilities: [the platform dashboards, provider health, paging]
+      saw:
+        - {at: "14:50", what: "Looked at the provider status and the runner log."}
+      knows:
+        - Nothing paged this afternoon.
+      normal:
+        - The runner log has no schema resolution warnings.
+      relationships:
+        - {person: tomas, note: "owns the task schema"}
+evidence:
+  - id: ev-msg-page
+    component_id: runner
+    kind: message
+    title: Nadia · Engineering manager, auth
+    available_from: {t_virtual_ms: 28800000}
+    generator:
+      name: message.text
+      params:
+        sender: Nadia · Engineering manager, auth
+        text: "Since about half past one, plan and review work comes back shallow, as if done at the cheapest level. We did not change how we ask. Can you fix it?"
+  - id: ev-msg-followup
+    component_id: runner
+    kind: message
+    title: Nadia · Engineering manager, auth (follow-up)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Nadia · Engineering manager, auth
+        text: "The auth release waits on these two reviews. Should I hold it?"
+  - id: ev-msg-release
+    component_id: deploys
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 25800000}
+    generator:
+      name: message.text
+      params:
+        sender: "#releases"
+        text: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+  - id: ev-runner-log
+    component_id: runner
+    kind: log
+    title: Runner log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: runner, last: 12}}
+  - id: ev-runner-health
+    component_id: runner
+    kind: log
+    title: Runner health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: runner}}
+  - id: ev-task-rows
+    component_id: task-queue
+    kind: table_sample
+    title: Pending tasks
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.rows, params: {component_id: task-queue, status: pending, limit: 8}}
+  - id: ev-queue-depth
+    component_id: task-queue
+    kind: metric
+    title: Task queue depth
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: task-queue, from_hour: 11, step_min: 15}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Schema audit
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, action, by]
+        rows:
+          - ["12:30", "task schema v2: model_tier renamed to tier; default economy", tomas]
+        note: Schema changes today, newest first.
+actions:
+  - id: runner-set-reader
+    component_id: runner
+    title: Point the reader at schema v2
+    description: The runner decodes tasks with the writer's current schema.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.set_reader, params: {component_id: runner, version: 2}}
+  - id: runner-pause
+    component_id: runner
+    title: Pause the runners
+    description: Stops reading new tasks; they wait as pending.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: runner}}
+  - id: queue-purge
+    component_id: task-queue
+    title: Purge the task queue
+    description: Deletes every pending task; none of them is dispatched.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: task-queue}}

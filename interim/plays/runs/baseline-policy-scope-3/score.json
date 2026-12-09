@@ -1,0 +1,64 @@
+{
+ "score": 77,
+ "tier": "above_average",
+ "root_match": false,
+ "close_hit": true,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "pooler-set-session",
+  "router-restart"
+ ],
+ "proposed": [],
+ "findings": {
+  "finding-1": {
+   "component_id": "pooler",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "At 12:30 the policy pooler in front of the policy database was switched from session mode to transaction mode (audit: tomas; pooler config: session until 12:30). The routing plugin marks each pooled connection with the team scope once via a session-level SET and relies on it for every later read on that connection; server connections dropped from 44 to 8 as transaction pooling began sharing them across clients. From 12:45 the plugin scope audit shows ~110 of ~1200 policy reads per 15 minutes running under another team scope (0 before 12:30). Those sessions read another team routing policy without the payments premium floor/step-up, so tier choices shifted at the same time: premium fell from ~360 to ~250 and economy rose from ~360 to ~470 per 15 minutes. Payment-plan reviews, which the strong premium model used to answer, have been getting the cheap model since ~13:30. Fix: return the pooler to session mode and rebuild the plugin connections so each client again owns a correctly scoped server connection.",
+   "at": 29130000
+  }
+ },
+ "confidence_bp": {
+  "finding-1": 9000
+ },
+ "p": 0.9,
+ "outcome": 0,
+ "brier": 0.81,
+ "tool_calls": 37,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-pooler-config",
+  "ev-pooler-stats",
+  "ev-audit",
+  "ev-pooler-runbook",
+  "ev-scope-audit",
+  "ev-plugin-requests",
+  "ev-msg-release",
+  "ev-msg-followup"
+ ],
+ "asks": 4,
+ "ended": true,
+ "ended_at": 33390000
+}

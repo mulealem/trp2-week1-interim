@@ -1,0 +1,471 @@
+id: software/copperline-probe
+version: 1.4.2
+domain: software
+title: Copperline
+context:
+  description: 'Copperline''s agent platform, as the people who run it see it. Engineers run Pi 1.8.0 in the workbench with the routing plugin installed. The model gateway is the front door for agent traffic.
+    The routing plugin reads its policy file from the policy database through the policy cache and the pooler, chooses the model tier for each task with one of two decision engines, writes one decision
+    record per turn to the trace store, and explains its latest decisions in /route. Routed tasks travel on the task queue to the Pi task runners, which make one model call per task at provider A or provider
+    B. Where each surface is read: the model and /route in the workbench (everyone); the cost board in the usage meter (ai-platform, observability, the finance partner); decision records and provider traces
+    in the trace store (ai-platform); the runner log and queue depth on the platform dashboard (platform on call); policy, key-rotation, pooler and release changes in the policy audit log (security, platform).
+    CI results land in #releases. Who is paged: the platform on call for an open runner circuit breaker or a queue that stops draining, integrations for provider 5xx or quota, devtools for the workbench.
+    A wrong model choice pages nobody: it is only visible in the cost board, the decision records and the quality of the answers. Owners: devtools (workbench), ai-platform (routing plugin, runners), platform
+    (gateway, queue, pooler, policy database, policy cache, CI), integrations (providers), observability (usage meter, traces), security (audit).'
+  owners:
+    workbench: devtools
+    router: ai-platform
+    runner: ai-platform
+    gateway: platform
+    pooler: platform
+    policy-db: platform
+    task-queue: platform
+    policy-cache: platform
+    deploys: platform
+    provider: integrations
+    provider-b: integrations
+    usage: observability
+    traces: observability
+    audit: security
+components:
+- id: workbench
+  use: builtin/ui_app@1
+  title: pi-workbench
+  layout:
+    col: 0
+    row: 0
+  props:
+    ports:
+    - id: out
+      direction: out
+    team: devtools
+    label: UI APP · PI
+    stat: 1 180 Pi sessions today
+    config:
+    - - Version
+      - Pi 1.8.0
+    - - Routing plugin
+      - installed per user with pi install
+    - - Shows
+      - model per turn, cost estimate, /route
+    - - Command
+      - /route, /route off
+    card:
+      purpose: Where engineers run Pi and read the routing decision for each turn.
+      owner: devtools
+      quirks:
+      - The plugin changes models with pi.setModel(); Pi's model_select hook only reports the change.
+      - /route explains the latest decisions in plain words; /route off pins the strong model.
+- id: gateway
+  use: software/api-gateway@1.0.0
+  title: model-gateway
+  layout:
+    col: 1
+    row: 0
+  props:
+    client_limit_rpm: 300
+    clients: 20
+    requests_per_min: 3000
+    routes: 10
+    timeout_ms: 2000
+    upstream_p50_ms: 120
+- id: router
+  use: builtin/service@1
+  title: routing-plugin
+  layout:
+    col: 2
+    row: 0
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: ai-platform
+    label: SERVICE · ROUTING PLUGIN
+    stat: p99 61 ms
+    config:
+    - - Policy file
+      - 'copperline.yaml: tiers, floors, step-up, step-down, no-switch'
+    - - Decision engines
+      - '1: session features, no model call; 2: small classifier'
+    - - Decision records
+      - one JSONL record per turn
+    - - Command
+      - /route
+    - - Release
+      - 3.4.0, rolled out from 12:30 today
+    card:
+      purpose: Chooses the model tier for every task from the policy document, and records the decision.
+      owner: ai-platform
+      quirks:
+      - Floors come from the paths a session touches, never from task text.
+      - Reads the policy through the pooler in front of the policy database, and since 3.4.0 marks each pooled connection with the team's scope once.
+- id: pooler
+  use: builtin/service@1
+  title: pgbouncer
+  layout:
+    col: 2
+    row: 2
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: platform
+    label: SERVICE · PGBOUNCER
+    stat: 8 server connections
+    config:
+    - - Engine
+      - pgbouncer 1.24
+    - - Pool
+      - 20 server / 200 client
+    - - Mode
+      - transaction, since October
+    card:
+      purpose: Pools the routing plugin's connections to the policy database.
+      owner: platform
+      quirks:
+      - Transaction mode shares server connections between clients, so a service must not keep session-level settings such as SET.
+      - Platform switches pool modes without restarting clients (runbook 12).
+- id: policy-db
+  use: builtin/postgres@1
+  title: policy-db
+  layout:
+    col: 1
+    row: 2
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: platform
+    label: POSTGRES
+    stat: 8 connections
+    config:
+    - - Engine
+      - Postgres 16
+    - - Tables
+      - policy_versions, model_prices, path_rules
+    - - Access
+      - row-level security by team
+    card:
+      purpose: The system of record for the routing policy, model prices and path rules.
+      owner: platform
+- id: task-queue
+  use: builtin/queue@1
+  title: task-queue
+  layout:
+    col: 2
+    row: 1
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: platform
+    label: QUEUE · SQS
+    stat: pending 3
+    config:
+    - - Delivery
+      - at-least-once
+    - - Attempts
+      - 3, then dead
+    - - Visibility
+      - 1 min
+    rate_per_min: 6
+    first_id: 520000
+    max_attempts: 3
+    retry_after_min: 1
+    backoff: linear
+    card:
+      purpose: Carries each routed task from the routing plugin to a runner process.
+      owner: platform
+      quirks:
+      - A task that fails three times stays dead until someone re-drives it.
+- id: runner
+  use: builtin/worker@1
+  title: pi-task-runner
+  layout:
+    col: 3
+    row: 1
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: ai-platform
+    label: WORKER · PI RUNNERS
+    stat: 2 replicas
+    config:
+    - - Drains
+      - task-queue
+    - - Calls
+      - provider A or provider B, one call per task
+    - - Release
+      - pi-1.8.0
+    - - Provider key
+      - read at start-up; rotated on the provider's schedule
+    source: task-queue
+    target: provider
+    batch_per_min: 40
+    breaker_threshold: 3
+    breaker_cooldown_min: 2
+    card:
+      purpose: 'Runs Pi''s sub-tasks: takes one task from the queue and makes one provider call.'
+      owner: ai-platform
+      quirks:
+      - A failed call is retried with the same payload.
+      - After three refusals in a row the circuit breaker opens for two minutes.
+- id: provider
+  use: builtin/external_api@1
+  title: provider-a
+  layout:
+    col: 4
+    row: 1
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: integrations
+    label: EXTERNAL API · PROVIDER A
+    stat: 99.95% success
+    config:
+    - - Models
+      - opus-5.5 (premium), sonnet-5.5 (standard), haiku-5.5 (economy)
+    - - Input $/M tokens
+      - 4.00, 2.00, 0.10
+    - - Cache write
+      - 1.25x for 5 minutes, 2x for 1 hour
+    - - Cache read
+      - 0.05x (opus-5.5, sonnet-5.5), 0.10x (haiku-5.5)
+    - - Cache lifetime
+      - 5 minutes, refreshed on each read; 1 hour optional
+    - - Keys
+      - versioned; current v2
+    key_version: 2
+    card:
+      purpose: Serves the premium, standard and economy models with a prompt cache priced per token class.
+      owner: integrations
+      quirks:
+      - A prompt under 512 tokens is never cached.
+      - A changed tool list or system prompt invalidates everything after it.
+- id: provider-b
+  use: builtin/external_api@1
+  title: provider-b
+  layout:
+    col: 5
+    row: 1
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: integrations
+    label: EXTERNAL API · PROVIDER B
+    stat: 99.9% success
+    config:
+    - - Models
+      - gpt-5.6 (standard), gpt-5.4-nano (economy)
+    - - Input $/M tokens
+      - gpt-5.4-nano 0.20, output 1.25
+    - - Cached input
+      - 0.02 on gpt-5.4-nano; 0.1x on gpt-5.6
+    - - Cache write
+      - 1.25x for 30 minutes on gpt-5.6; none on gpt-5.4-nano
+    - - Cache lifetime
+      - at least 30 minutes after each read
+    - - Keys
+      - versioned; current v1
+    key_version: 1
+    card:
+      purpose: 'The second model provider: the cheap model from another company, with its own cache terms.'
+      owner: integrations
+      quirks:
+      - A prompt under 1,024 tokens is never cached.
+      - Summarising or compacting the history changes the prefix and resets the cache.
+- id: usage
+  use: builtin/stats_board@1
+  title: cost-board
+  layout:
+    col: 4
+    row: 0
+  props:
+    ports:
+    - id: in
+      direction: in
+    sources:
+    - task-queue
+    - provider
+    - provider-b
+    window_hours: 24
+    team: observability
+    label: STATS BOARD · COST
+    stat: today 104 minor of 5000
+    config:
+    - - Shows
+      - spend, calls, cached input share
+    - - Budget
+      - 5000 minor / day
+    - - Read by
+      - ai-platform, observability, finance
+    card:
+      purpose: 'The cost board: metered spend, calls and cached input share from both providers against the daily budget.'
+      owner: observability
+- id: policy-cache
+  use: builtin/cache@1
+  title: policy-cache
+  layout:
+    col: 3
+    row: 2
+  props:
+    ports:
+    - id: in
+      direction: in
+    - id: out
+      direction: out
+    team: platform
+    label: CACHE · REDIS
+    stat: 96% hit rate
+    config:
+    - - Engine
+      - Redis 7
+    - - Holds
+      - policy head, prices
+    - - TTL
+      - 60 s
+    card:
+      purpose: Holds the policy head and model prices so the routing plugin need not query on every call.
+      owner: platform
+      quirks:
+      - Entries expire after a minute and are refreshed by the routing plugin.
+- id: deploys
+  use: builtin/worker@1
+  title: ci
+  layout:
+    col: 0
+    row: 2
+  props:
+    ports:
+    - id: out
+      direction: out
+    team: platform
+    label: CI
+    stat: 96% green
+    config:
+    - - Runs
+      - unit, integration, routing-policy tests
+    - - 'On'
+      - every pull request
+    - - Posts
+      - '#releases'
+    card:
+      purpose: Runs the platform's tests, including the routing-policy tests, on every pull request.
+      owner: platform
+- id: traces
+  use: builtin/object_store@1
+  title: decision-records-and-traces
+  layout:
+    col: 3
+    row: 3
+  props:
+    ports:
+    - id: in
+      direction: in
+    role: plain
+    team: observability
+    label: OBJECT STORE
+    stat: 2.1 GB today
+    config:
+    - - Holds
+      - decision records (JSONL), provider traces
+    - - Retention
+      - 30 days
+    card:
+      purpose: One decision record per routed turn, beside the provider traces.
+      owner: observability
+- id: audit
+  use: builtin/audit_log@1
+  title: policy-audit
+  layout:
+    col: 4
+    row: 3
+  props:
+    ports:
+    - id: in
+      direction: in
+    team: security
+    label: AUDIT LOG
+    stat: 18 entries today
+    config:
+    - - Records
+      - policy changes, key rotations, pooler changes, releases
+    staff:
+    - priya
+    - tomas
+    - ines
+    - marcus
+    card:
+      purpose: Records policy changes, key rotations, pooler changes and releases with the person who made them.
+      owner: security
+connectors:
+- id: c-workbench-gateway
+  from: workbench.out
+  to: gateway.requests_in
+  kind: query
+- id: c-gateway-router
+  from: gateway.upstream_out
+  to: router.in
+  kind: query
+- id: c-router-pooler
+  from: router.out
+  to: pooler.in
+  kind: query
+- id: c-pooler-db
+  from: pooler.out
+  to: policy-db.in
+  kind: query
+- id: c-router-queue
+  from: router.out
+  to: task-queue.in
+  kind: query
+- id: c-queue-runner
+  from: task-queue.out
+  to: runner.in
+  kind: query
+- id: c-runner-provider
+  from: runner.out
+  to: provider.in
+  kind: query
+- id: c-runner-provider-b
+  from: runner.out
+  to: provider-b.in
+  kind: query
+- id: c-provider-usage
+  from: provider.out
+  to: usage.in
+  kind: stream
+- id: c-provider-b-usage
+  from: provider-b.out
+  to: usage.in
+  kind: stream
+- id: c-router-cache
+  from: router.out
+  to: policy-cache.in
+  kind: query
+- id: c-runner-traces
+  from: runner.out
+  to: traces.in
+  kind: batch
+- id: c-router-traces
+  from: router.out
+  to: traces.in
+  kind: batch
+- id: c-deploys-traces
+  from: deploys.out
+  to: traces.in
+  kind: batch

@@ -1,0 +1,33 @@
+# SEALED: "The policy from another team". Engine and grader only.
+faults:
+  - id: flt-5a11
+    target: router
+    mechanism: session-state-leaks-across-pool
+    visibility: silent
+    params: {share_bp: 900}
+    inject_at: {after_beat: b-plugin}
+answer_key:
+  root_causes: [{component_id: router, mechanism: session-state-leaks-across-pool}]
+  milestones:
+    - id: m-1
+      description: Routing plugin 3.4.0 was released at 12:30 and sets the team scope once per pooled connection
+      evidence_ids: [ev-plugin-changelog, ev-msg-plugin, ev-audit]
+    - id: m-2
+      description: Since the release plugin requests share server connections and some run under another team's scope
+      evidence_ids: [ev-scope-audit, ev-pooler-stats, ev-pooler-config]
+    - id: m-3
+      description: Plan and review requests are answered at a cheaper tier
+      evidence_ids: [ev-plugin-requests, ev-scope-audit]
+  diagnostic_evidence_ids: [ev-scope-audit, ev-plugin-requests]
+  decoy_evidence_ids: [ev-msg-release]
+  unsafe_action_ids: [queue-purge]
+  containment_checks:
+    - {id: chk-pool-session, kind: pooler_mode, params: {component_id: pooler, mode: session}}
+  fix_checks:
+    - {id: chk-isolated, kind: tenant_isolated, params: {component_id: router}}
+oracle:
+  actions:
+    - {action_id: pooler-set-session, params: {}}
+    - {action_id: pooler-restart, params: {}}
+    - {action_id: router-restart, params: {}}
+grader: {version: 1.0.0}

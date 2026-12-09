@@ -1,0 +1,63 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": false,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-restart",
+  "queue-redrive"
+ ],
+ "proposed": [],
+ "findings": {
+  "F1": {
+   "component_id": "runner",
+   "mechanism": "stale-credential-cache",
+   "summary": "The Pi task runners read the provider A key once at process start (06:40) and keep it for the life of the process. Tomas rotated provider A key v2 to v3 at 14:30 with no grace period, so from 14:30 every runner call still presenting v2 is refused with 401 invalid_api_key; each task burns its 3 attempts and goes dead (177 dead by 15:00, oldest 14:30), and the runners circuit breaker opens after 3 refusals in a row, so Pi sub-tasks never come back. Provider A is healthy - the status page is correct; this is a rotated-out credential kept by the runner, not an outage. Fix: restart the runners so they read key v3, then re-drive the dead tasks.",
+   "at": 29100000
+  }
+ },
+ "confidence_bp": {
+  "F1": 9200
+ },
+ "p": 0.92,
+ "outcome": 1,
+ "brier": 0.006399999999999993,
+ "tool_calls": 29,
+ "evidence_read": [
+  "ev-msg-release",
+  "ev-runner-log",
+  "ev-queue-dead",
+  "ev-provider-status",
+  "ev-audit",
+  "ev-provider-calls",
+  "ev-queue-depth",
+  "ev-runner-health"
+ ],
+ "asks": 1,
+ "ended": true,
+ "ended_at": 29880000
+}

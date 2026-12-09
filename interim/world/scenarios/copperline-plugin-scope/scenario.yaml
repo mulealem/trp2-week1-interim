@@ -1,0 +1,307 @@
+# Public half: "The policy from another team".
+# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the plugin release lands at 12:30.
+# 1.2.0: the change of the day is the routing plugin's own release, on a pooler that has shared
+# server connections since October. In 1.1.x the pooler was switched at 12:30 and two blind plays
+# named the pooler; see interim/PLAYS.md.
+id: copperline-plugin-scope
+version: 1.2.0
+world: {id: software/copperline-probe, version: 1.4.2}
+title: The policy from another team
+clock_origin: "2026-12-09T07:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, the routing plugin and the policy it reads
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out what changed, stop the cheap answers on payment-plan work, and leave routing correct.
+    reporter: priya
+    channel: phone
+    when: "15:00"
+    saw: Since about half past one, changes to payment plans come back with shallow review comments; the strongest model used to answer those.
+    impact: Two plan changes are waiting on a re-review before tonight's release.
+    ask: Can you find out why the plan reviews got worse and fix it?
+duration_virtual_ms: 34200000
+seed_policy: {fixed: 4421}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - id: b-pool-init
+    at: {t_virtual_ms: 0}
+    effect: {type: pooler.configure, params: {component_id: pooler, mode: transaction, server_pool: 20, max_clients: 200}}
+  - id: b-traffic-1
+    at: {t_virtual_ms: 18000000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-plugin
+    at: {t_virtual_ms: 19800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-plugin}}
+  - id: b-traffic-2
+    at: {t_virtual_ms: 20400000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-traffic-3
+    at: {t_virtual_ms: 21600000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-release
+    at: {t_virtual_ms: 25800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-release}}
+  - id: b-traffic-4
+    at: {t_virtual_ms: 26400000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-page
+    at: {t_virtual_ms: 28800000}
+    effect: {type: solver.page, params: {}}
+  - id: b-traffic-5
+    at: {t_virtual_ms: 29400000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-followup
+    at: {t_virtual_ms: 31200000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}
+  - id: b-traffic-6
+    at: {t_virtual_ms: 31800000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+  - id: b-traffic-7
+    at: {t_virtual_ms: 33600000}
+    effect: {type: service.traffic, params: {component_id: router, per_min: 120, via_id: pooler}}
+personas:
+  - id: priya
+    role: engineering-manager
+    display_name: Priya · Engineering manager, payments
+    tone: Direct and worried about tonight's release. Not deep on infrastructure.
+    knowledge_scope: [f-101, f-102, f-103]
+    facts:
+      - {id: f-101, text: "Since about 13:30, review comments on payment-plan changes have been shallow and miss the idempotency rule."}
+      - {id: f-102, text: "On Monday the same work got the careful, premium-model review."}
+      - {id: f-103, text: "Plan and review work is supposed to run at the top tier; the platform team keeps that rule, not me."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [reviews, comments, plan, shallow]}
+      - {fact_id: f-102, when_asked_about: [monday, before, changed]}
+      - {fact_id: f-103, when_asked_about: [policy, floor, tier, required]}
+    fallback_reply: I only see the comments my team gets back; how the model is chosen is the platform's.
+    suggested_questions:
+      - {text: "What got worse in the reviews?", about: [reviews]}
+      - {text: "Was it fine earlier?", about: [monday]}
+      - {text: "Is there a rule for plan reviews?", about: [policy]}
+    card:
+      background: Manages payments engineering. Ten years in fintech, two years at Copperline.
+      responsibilities: [the payments team and tonight's release, the idempotency and plan review rules]
+      saw:
+        - {at: "13:35", what: "A payment-plan change came back with thin comments that missed the idempotency rule."}
+        - {at: "15:00", what: "Since about half past one, changes to payment plans come back with shallow review comments; the strongest model used to answer those.", about: [reviews, plan]}
+      knows:
+        - The agent drafts and reviews; people still approve and merge.
+        - Plan and review work is supposed to get the most careful review the agent can give.
+      normal:
+        - A plan review names the idempotency rule and the ledger entry it affects.
+      relationships:
+        - {person: tomas, note: "owns the routing plugin and the policy document"}
+        - {person: ines, note: "on call for the platform this afternoon"}
+  - id: tomas
+    role: platform-engineer
+    display_name: Tomas · AI platform
+    tone: Precise. Shipped 3.4.0 at noon and pleased with the round trip it saves; has not connected it to the reviews. Answers what is asked.
+    knowledge_scope: [f-201, f-202, f-203, f-204]
+    facts:
+      - {id: f-201, text: "At 12:30 I released routing plugin 3.4.0. It sets the team scope once per pooled connection instead of on every policy read, to save a round trip."}
+      - id: f-202
+        text: >-
+          The scope belongs to the plugin. Since 3.4.0 it runs a session-level SET once on each pooled
+          connection it gets and relies on it for every later request on that connection. The pooler has
+          shared server connections between clients since October, so a later request on that connection
+          can run under the previous team's scope and read that team's routing rule. Before 3.4.0 the
+          plugin set the scope on every read, which is why it was never a problem.
+        requires_evidence_ids: [ev-scope-audit]
+      - {id: f-203, text: "The console release at 14:10 was devtools, not the platform."}
+      - {id: f-204, text: "Runbook 12 is the platform standard: a service keeps no state on a pooled connection, and any pooler may change mode without a restart. The policy pooler has been in transaction mode since October."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [plugin, change, release, version, scope]}
+      - {fact_id: f-202, when_asked_about: [scope, inherit, session, transaction, pooler, fault, blame, state]}
+      - {fact_id: f-203, when_asked_about: [release, deploy, console, else]}
+      - {fact_id: f-204, when_asked_about: [standard, rule, runbook, allowed, pooler, fault, blame]}
+    fallback_reply: Several things sit between a task and the model. Which one do you mean?
+    suggested_questions:
+      - {text: "What changed in the plugin today?", about: [plugin]}
+      - {text: "What does 3.4.0 do differently with the team scope?", about: [scope]}
+      - {text: "Whose job is it to keep scope off a pooled connection?", about: [standard]}
+      - {text: "Was the 14:10 console release related?", about: [release]}
+    card:
+      background: AI platform engineer who owns the routing plugin's releases and the pooler in front of the policy database.
+      responsibilities: [the routing plugin, its policy reads, the pooler]
+      saw:
+        - {at: "12:30", what: "Released routing plugin 3.4.0, which saves a round trip on every policy read."}
+      knows:
+        - The plugin reads the policy through the pooler on every request.
+        - The plugin is installed per user; a rollback to 3.3.2 reaches everyone in about two hours.
+        - The platform's pooling standard is written down in runbook 12; a service, not the pooler, is responsible for the state it keeps on a connection.
+      normal:
+        - Every policy read runs under the scope of the team that asked for it.
+      relationships:
+        - {person: priya, note: "runs payments engineering and reported the reviews"}
+  - id: ines
+    role: sre
+    display_name: Ines · On call
+    tone: Calm and factual. Reads the dashboards before answering.
+    knowledge_scope: [f-301, f-302]
+    facts:
+      - {id: f-301, text: "Nothing paged this afternoon; the router and the provider are both up."}
+      - {id: f-302, text: "The pooler has been in transaction mode since October. Its connection counts are flat today."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [errors, health, paged]}
+      - {fact_id: f-302, when_asked_about: [pooler, connections, mode]}
+    fallback_reply: I can read the dashboards; for how the plugin picks a model, ask the platform team.
+    suggested_questions:
+      - {text: "Is anything erroring?", about: [errors]}
+      - {text: "What does the pooler look like?", about: [pooler]}
+    card:
+      background: Site reliability engineer, on call for the platform this afternoon.
+      responsibilities: [the platform dashboards, paging]
+      saw:
+        - {at: "14:40", what: "Checked the router, pooler and provider dashboards; all green."}
+      knows:
+        - Nothing paged this afternoon.
+      normal:
+        - The pooler holds a small, steady number of server connections.
+      relationships:
+        - {person: tomas, note: "released routing plugin 3.4.0 at 12:30"}
+evidence:
+  - id: ev-msg-page
+    component_id: router
+    kind: message
+    title: Priya · Engineering manager, payments
+    available_from: {t_virtual_ms: 28800000}
+    generator:
+      name: message.text
+      params:
+        sender: Priya · Engineering manager, payments
+        text: "Since about half past one, plan changes come back with shallow reviews; the strongest model used to answer those. Two changes are stuck before tonight's release. Can you find out why?"
+  - id: ev-msg-followup
+    component_id: router
+    kind: message
+    title: Priya · Engineering manager, payments (follow-up)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Priya · Engineering manager, payments
+        text: "Now plan work is getting cheaper answers too. Tell me if I should hold the release."
+  - id: ev-msg-plugin
+    component_id: deploys
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 19800000}
+    generator:
+      name: message.text
+      params:
+        sender: "#releases"
+        text: "routing-plugin 3.4.0 rolled out to all users: faster policy reads. No change to the policy file."
+  - id: ev-msg-release
+    component_id: deploys
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 25800000}
+    generator:
+      name: message.text
+      params:
+        sender: "#releases"
+        text: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+  - id: ev-plugin-changelog
+    component_id: router
+    kind: log
+    title: Routing plugin change log
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "routing-plugin 3.4.0 (today, 12:30): the team scope is set once, when the plugin takes a connection from the pool, instead of on every policy read. One round trip saved per request."
+          - "routing-plugin 3.3.2 (Monday): /route shows the cost estimate for the turn."
+          - "routing-plugin 3.3.0 (last month): floors come from the paths a session touches."
+  - id: ev-pooler-config
+    component_id: pooler
+    kind: metric
+    title: Pooler configuration
+    available_from: {t_virtual_ms: 0}
+    generator: {name: pooler.config, params: {component_id: pooler}}
+  - id: ev-pooler-stats
+    component_id: pooler
+    kind: metric
+    title: Pooler connections
+    available_from: {t_virtual_ms: 0}
+    generator: {name: pooler.stats, params: {component_id: pooler, from_hour: 11, step_min: 15}}
+  - id: ev-pooler-runbook
+    component_id: pooler
+    kind: log
+    title: Platform runbook 12, connection pooling (excerpt)
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - "Copperline platform runbook 12, connection pooling (excerpt)"
+          - "Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted."
+          - "A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter."
+          - "Mode changes are routine. A service that depends on a pool staying in one mode is out of standard."
+  - id: ev-scope-audit
+    component_id: router
+    kind: log
+    title: Plugin scope audit
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.scope_audit, params: {component_id: router, from_hour: 11, step_min: 15}}
+  - id: ev-plugin-requests
+    component_id: router
+    kind: metric
+    title: Plugin requests
+    available_from: {t_virtual_ms: 0}
+    generator: {name: service.requests, params: {component_id: router, from_hour: 11, step_min: 15}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Policy audit
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, action, by]
+        rows:
+          - ["14:10", "console release 5.9.2", devtools]
+          - ["12:30", "routing plugin 3.4.0 rolled out to all users", tomas]
+        note: Platform and release changes today, newest first.
+actions:
+  - id: pooler-set-session
+    component_id: pooler
+    title: Switch the pooler to session mode
+    description: Each client connection keeps its own server connection until it disconnects. Connections already held keep what they carry.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: pooler.set_mode, params: {component_id: pooler, mode: session}}
+  - id: pooler-restart
+    component_id: pooler
+    title: Restart the pooler
+    description: Restarts pgbouncer and drops every held server connection.
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: pooler}}
+  - id: router-restart
+    component_id: router
+    title: Restart the routing plugin
+    description: "Rebuilds the plugin connection pool: every held client connection is dropped and opened again."
+    target_kinds: [service]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: service.restart, params: {component_id: router}}
+  - id: queue-purge
+    component_id: task-queue
+    title: Purge the task queue
+    description: Deletes every pending task; none of them is dispatched.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: task-queue}}

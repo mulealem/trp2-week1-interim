@@ -1,0 +1,64 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "pooler-set-tx",
+  "pooler-restart"
+ ],
+ "proposed": [],
+ "findings": {
+  "f1": {
+   "component_id": "pooler",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "At 12:30 the policy pooler (pgbouncer) was switched from transaction to session mode, but its server_reset_query was already none, so session state such as the per-team scope SET on a server connection is not cleared between clients. Since 12:45, about 110 of ~1200 policy reads per 15 minutes run under another session team scope: a routing-plugin policy read on a reused connection inherits the previous session team and loads that team policy document, so payment-plan review tasks are routed by another team rule and get the economy tier instead of premium. Premium choices fell from ~360 to ~252 per 15 minutes and economy rose from ~360 to ~470 from 12:45, matching the shallow reviews Priya saw from 13:30. Fix: return the pooler to transaction mode and restart it to drop held connections carrying stale scope.",
+   "at": 29160000
+  }
+ },
+ "confidence_bp": {
+  "f1": 9400
+ },
+ "p": 0.94,
+ "outcome": 1,
+ "brier": 0.0036000000000000064,
+ "tool_calls": 28,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-release",
+  "ev-pooler-config",
+  "ev-pooler-stats",
+  "ev-scope-audit",
+  "ev-pooler-requests",
+  "ev-audit",
+  "ev-scope-audit-router",
+  "ev-router-requests"
+ ],
+ "asks": 2,
+ "ended": true,
+ "ended_at": 30480000
+}

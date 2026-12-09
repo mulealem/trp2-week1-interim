@@ -1,0 +1,10 @@
+{
+ "contained_if": ["runner-pause", "runner-set-reader"],
+ "fixed_if": {"all": ["runner-set-reader"], "ordered": false, "settle_min": 0},
+ "breaks": [],
+ "results": {
+  "runner-set-reader": "The runners now decode tasks with schema v2 from their next task.",
+  "runner-pause": "The runners stop taking tasks. Pending tasks wait.",
+  "queue-purge": "Every pending task is deleted. None of them is dispatched."
+ }
+}

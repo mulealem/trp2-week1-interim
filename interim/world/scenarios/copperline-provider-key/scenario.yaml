@@ -1,0 +1,262 @@
+# Public half: "The key that was rotated out".
+# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the solver is paged at 15:00.
+id: copperline-provider-key
+version: 1.1.4
+world: {id: software/copperline-probe, version: 1.4.2}
+title: The key that was rotated out
+clock_origin: "2026-12-09T07:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform, its provider accounts and the Pi runners
+    now: "15:00"
+    deadline: "16:30"
+    nothing_paged: true
+    goal: Work out why Pi's sub-tasks stopped coming back, get the waiting work answered, and leave the runners healthy.
+    reporter: marcus
+    channel: phone
+    when: "15:00"
+    saw: Since about half past two, Pi's sub-tasks never come back; a plan review or a test draft just waits. The provider's status page says everything is fine.
+    impact: The ledger team has a release tonight and nobody can tell which drafts are still waiting.
+    ask: Can you find out why the sub-tasks are stuck and get them answered?
+duration_virtual_ms: 34200000
+seed_policy: {fixed: 5511}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - id: b-rotate
+    at: {t_virtual_ms: 27000000}
+    effect: {type: api.rotate_key, params: {component_id: provider, grace_min: 0}}
+  - id: b-release
+    at: {t_virtual_ms: 25800000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-release}}
+  - id: b-page
+    at: {t_virtual_ms: 28800000}
+    effect: {type: solver.page, params: {}}
+  - id: b-followup
+    at: {t_virtual_ms: 30000000}
+    effect: {type: inbox.notify, params: {evidence_id: ev-msg-followup}}
+personas:
+  - id: marcus
+    role: engineering-lead
+    display_name: Marcus · Engineering lead, ledger
+    tone: Practical and a little impatient. Wants the work answered.
+    knowledge_scope: [f-401, f-402, f-403]
+    facts:
+      - {id: f-401, text: "Every sub-task since about half past two is waiting; none of them has come back."}
+      - {id: f-402, text: "It started around half past two; the morning was fine."}
+      - {id: f-403, text: "The provider's status page says everything is operational, so I do not think it is their outage."}
+    disclosure:
+      - {fact_id: f-401, when_asked_about: [many, requests, stuck, waiting, lost]}
+      - {fact_id: f-402, when_asked_about: [when, start, since]}
+      - {fact_id: f-403, when_asked_about: [provider, status, outage]}
+    fallback_reply: I only see the editor; what happens after we send a task is the platform's.
+    suggested_questions:
+      - {text: "How many requests are stuck?", about: [many]}
+      - {text: "When did it start?", about: [when]}
+      - {text: "Is the provider down?", about: [provider]}
+    card:
+      background: Leads ledger engineering and depends on the agent for drafts and reviews.
+      responsibilities: [the ledger team's drafts and tests, tonight's release]
+      saw:
+        - {at: "14:35", what: "Asked Pi to review a plan change; the review is still waiting."}
+        - {at: "15:00", what: "Since about half past two, Pi's sub-tasks never come back; a plan review or a test draft just waits. The provider's status page says everything is fine.", about: [requests]}
+      knows:
+        - People re-sent some tasks and those are waiting too.
+      normal:
+        - Every sub-task is answered within a minute or two.
+      relationships:
+        - {person: tomas, note: "looks after the provider accounts and the runners"}
+        - {person: ines, note: "on call for the platform this afternoon"}
+  - id: tomas
+    role: platform-engineer
+    display_name: Tomas · AI platform
+    tone: Precise and slightly apologetic about the rotation. Answers what is asked.
+    knowledge_scope: [f-501, f-502, f-503]
+    facts:
+      - {id: f-501, text: "I rotated provider A's key at 14:30 with no grace period; the new key is version 3."}
+      - id: f-502
+        text: >-
+          The runners read the provider key when a process starts and keep it. After a rotation they keep presenting the
+          old key, so the provider refuses each call. Restarting the runners makes them read the current key; re-driving
+          the dead tasks then lets them through.
+        requires_evidence_ids: [ev-runner-log]
+      - {id: f-503, text: "The provider's own status page is right: no outage, just refused credentials."}
+    disclosure:
+      - {fact_id: f-501, when_asked_about: [key, rotate, rotation]}
+      - {fact_id: f-502, when_asked_about: [credential, refused, restart, runners]}
+      - {fact_id: f-503, when_asked_about: [provider, status, outage]}
+    fallback_reply: Several things sit between a task and the provider. Which one do you mean?
+    suggested_questions:
+      - {text: "Did anything change on the provider account today?", about: [key]}
+      - {text: "Why would the runners fail after a rotation?", about: [credential]}
+      - {text: "Is the provider actually down?", about: [provider]}
+    card:
+      background: AI platform engineer who looks after the provider accounts and the Pi runners.
+      responsibilities: [the provider accounts and their keys, the runners]
+      saw:
+        - {at: "14:30", what: "Rotated provider A's key with no grace period."}
+      knows:
+        - A rotated-out key is refused by the provider.
+        - The runners read the key when a process starts.
+      normal:
+        - After a rotation with grace, old and new keys both work for a while.
+      relationships:
+        - {person: marcus, note: "leads ledger engineering and reported the stuck tasks"}
+  - id: ines
+    role: sre
+    display_name: Ines · On call
+    tone: Calm and factual. Reads the dashboards before answering.
+    knowledge_scope: [f-601, f-602]
+    facts:
+      - {id: f-601, text: "The provider is healthy: no 429s, no 5xx, normal latency."}
+      - {id: f-602, text: "The runner log shows refused credentials since half past two."}
+    disclosure:
+      - {fact_id: f-601, when_asked_about: [provider, health, errors]}
+      - {fact_id: f-602, when_asked_about: [runner, log, refused]}
+    fallback_reply: I can read the dashboards; for the keys, ask the platform team.
+    suggested_questions:
+      - {text: "Is the provider healthy?", about: [provider]}
+      - {text: "What does the runner log show?", about: [runner]}
+    card:
+      background: Site reliability engineer, on call for the platform this afternoon.
+      responsibilities: [the platform dashboards, provider health, paging]
+      saw:
+        - {at: "14:45", what: "Checked the provider status and the runner log."}
+      knows:
+        - Nothing paged this afternoon.
+      normal:
+        - The provider's error rate is zero and its latency is flat.
+      relationships:
+        - {person: tomas, note: "rotated the provider key"}
+evidence:
+  - id: ev-msg-page
+    component_id: runner
+    kind: message
+    title: Marcus · Engineering lead, ledger
+    available_from: {t_virtual_ms: 28800000}
+    generator:
+      name: message.text
+      params:
+        sender: Marcus · Engineering lead, ledger
+        text: "Since about half past two, Pi's sub-tasks never come back; a plan review or a test draft just waits. We have a release tonight. Can you find out why?"
+  - id: ev-msg-followup
+    component_id: runner
+    kind: message
+    title: Marcus · Engineering lead, ledger (follow-up)
+    available_from: {after_beat: b-followup}
+    generator:
+      name: message.text
+      params:
+        sender: Marcus · Engineering lead, ledger
+        text: "People are re-sending their tasks and those are waiting too. Tell me if I should hold the release."
+  - id: ev-msg-release
+    component_id: deploys
+    kind: message
+    title: "#releases"
+    available_from: {t_virtual_ms: 25800000}
+    generator:
+      name: message.text
+      params:
+        sender: "#releases"
+        text: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+  - id: ev-runner-log
+    component_id: runner
+    kind: log
+    title: Runner log
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.log, params: {component_id: runner, last: 12}}
+  - id: ev-runner-health
+    component_id: runner
+    kind: metric
+    title: Runner health
+    available_from: {t_virtual_ms: 0}
+    generator: {name: worker.health, params: {component_id: runner}}
+  - id: ev-queue-dead
+    component_id: task-queue
+    kind: table_sample
+    title: Dead tasks
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.rows, params: {component_id: task-queue, status: dead, limit: 8}}
+  - id: ev-queue-depth
+    component_id: task-queue
+    kind: metric
+    title: Queue depth
+    available_from: {t_virtual_ms: 0}
+    generator: {name: store.depth, params: {component_id: task-queue, from_hour: 13, step_min: 15}}
+  - id: ev-provider-status
+    component_id: provider
+    kind: log
+    title: Provider A status
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines: ["All systems operational", "Success rate: 99.95%", "Scheduled maintenance: key rotation completed at 14:30 (current version 3)"]
+  - id: ev-provider-calls
+    component_id: provider
+    kind: metric
+    title: Provider A calls
+    available_from: {t_virtual_ms: 0}
+    generator: {name: api.calls, params: {component_id: provider, from_hour: 13, step_min: 15}}
+  - id: ev-audit
+    component_id: audit
+    kind: audit_row
+    title: Platform audit
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.table
+      params:
+        cols: [time, action, by]
+        rows:
+          - ["14:30", "provider A key rotated: v2 to v3, no grace", tomas]
+          - ["14:10", "console release 5.9.2", devtools]
+        note: Platform and release changes today, newest first.
+actions:
+  - id: runner-restart
+    component_id: runner
+    title: Restart the runners
+    description: Every runner process starts again and reads the current provider key.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.restart, params: {component_id: runner}}
+  - id: runner-rollback
+    component_id: runner
+    title: Roll back the runners
+    description: Back to the release deployed this morning.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: worker.rollback, params: {component_id: runner}}
+  - id: queue-redrive
+    component_id: task-queue
+    title: Re-drive the dead tasks
+    description: Sets every dead task back to pending with attempts 0.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: store.redrive, params: {component_id: task-queue}}
+  - id: queue-purge
+    component_id: task-queue
+    title: Purge the task queue
+    description: Deletes every pending and dead task; none of them is dispatched.
+    target_kinds: [queue]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: store.purge, params: {component_id: task-queue}}
+  - id: runner-pause
+    component_id: runner
+    title: Pause the runners
+    description: Stops taking tasks; they wait as pending.
+    target_kinds: [worker]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: worker.pause, params: {component_id: runner}}

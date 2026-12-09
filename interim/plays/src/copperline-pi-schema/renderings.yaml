@@ -1,0 +1,72 @@
+# Evidence text for the Pi-field play. Rendered by the author from the public half's generators
+# (worker.log, worker.health, store.rows, store.depth, static.*) at 15:00, and after the fix.
+ev-msg-page:
+  before: "Since about half past one, plan and review work comes back shallow, as if done at the cheapest level. We did not change how we ask. Can you fix it?"
+ev-msg-followup:
+  before: "The auth release waits on these two reviews. Should I hold it?"
+ev-msg-release:
+  before: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+ev-runner-log:
+  before: |
+    14:58:03 runner-1 task 520778 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 640 ms
+    14:57:41 runner-2 task 520777 review-task decoded (schema v1): ok; call provider-a sonnet-5.5 ok 1.1 s
+    14:57:12 runner-1 task 520776 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 702 ms
+    14:56:48 runner-2 task 520775 test-draft decoded (schema v1): ok; call provider-a haiku-5.5 ok 310 ms
+    14:56:20 runner-1 task 520774 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 655 ms
+    14:30:06 runner-2 task 520690 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 618 ms
+    14:29:52 runner-1 task 520689 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 590 ms
+    13:00:09 runner-2 task 520520 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 604 ms
+    12:31:44 runner-1 task 520432 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 611 ms
+    12:30:31 runner-2 task 520428 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 598 ms
+    12:29:47 runner-1 task 520425 plan-task decoded (schema v1): model_tier=premium; call provider-a opus-5.5 ok 4.2 s
+  after: |
+    15:06:12 runner-1 task 520781 plan-task decoded (schema v2): tier=premium; call provider-a opus-5.5 ok 4.0 s
+    15:05:58 runner-2 task 520780 plan-task decoded (schema v2): tier=premium; call provider-a opus-5.5 ok 3.8 s
+    15:05:40 runner-1 task 520779 plan-task decoded (schema v2): tier=premium; call provider-a opus-5.5 ok 4.1 s
+ev-runner-health:
+  before: |
+    state: running (2 replicas)
+    throughput last 15 min: 40 tasks/min, 0 failures
+    circuit breaker: closed
+    schema reader: v1 (writer router on v2 since 12:30)
+    tasks decoded with a default since 12:30: 71 of 142 plan tasks
+  after: |
+    state: running (2 replicas)
+    throughput last 10 min: 40 tasks/min, 0 failures
+    circuit breaker: closed
+    schema reader: v2 (writer router on v2 since 12:30)
+    tasks decoded with a default since the reader moved to v2: 0
+ev-task-rows:
+  before: |
+    id      created  attempts  status   payload
+    520782  14:59    0         pending  {"task": "plan", "tier": "premium"}
+    520781  14:59    0         pending  {"task": "review", "tier": "premium"}
+    520780  14:58    0         pending  {"task": "test-draft", "tier": "economy"}
+  after: |
+    id      created  attempts  status   payload
+    520790  15:08    0         pending  {"task": "plan", "tier": "premium"}
+    520791  15:08    0         pending  {"task": "review", "tier": "premium"}
+ev-queue-depth:
+  before: |
+    time   pending  failing  dead
+    11:00  2        0        0
+    11:15  3        0        0
+    11:30  2        0        0
+    11:45  3        0        0
+    12:00  2        0        0
+    12:15  1        0        0
+    12:30  2        0        0
+    12:45  3        0        0
+    13:00  2        0        0
+    13:15  3        0        0
+    13:30  2        0        0
+    13:45  2        0        0
+    14:00  3        0        0
+    14:15  2        0        0
+    14:30  3        0        0
+    14:45  2        0        0
+    15:00  3        0        0
+ev-audit:
+  before: |
+    time   action                                                  by
+    12:30  task schema v2: model_tier renamed to tier; default economy   tomas

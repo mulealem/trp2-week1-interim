@@ -1,0 +1,124 @@
+# Evidence text for the policy-scope play (public half 1.2.0). Rendered by the author from the public
+# half's generators (pooler.config, pooler.stats, service.scope_audit, service.requests, static.*)
+# at 15:00, and after the fix.
+ev-msg-page:
+  before: "Since about half past one, plan changes come back with shallow reviews; the strongest model used to answer those. Two changes are stuck before tonight's release. Can you find out why?"
+ev-msg-followup:
+  before: "Now plan work is getting cheaper answers too. Tell me if I should hold the release."
+ev-msg-plugin:
+  before: "routing-plugin 3.4.0 rolled out to all users: faster policy reads. No change to the policy file."
+ev-msg-release:
+  before: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+ev-plugin-changelog:
+  before: |
+    routing-plugin 3.4.0 (today, 12:30): the team scope is set once, when the plugin takes a connection from the pool, instead of on every policy read. One round trip saved per request.
+    routing-plugin 3.3.2 (Monday): /route shows the cost estimate for the turn.
+    routing-plugin 3.3.0 (last month): floors come from the paths a session touches.
+  after: |
+    routing-plugin 3.4.0 (today, 12:30): the team scope is set once, when the plugin takes a connection from the pool, instead of on every policy read. One round trip saved per request.
+    routing-plugin 3.3.2 (Monday): /route shows the cost estimate for the turn.
+    routing-plugin 3.3.0 (last month): floors come from the paths a session touches.
+ev-pooler-runbook:
+  before: |
+    Copperline platform runbook 12, connection pooling (excerpt)
+    Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted.
+    A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter.
+    Mode changes are routine. A service that depends on a pool staying in one mode is out of standard.
+  after: |
+    Copperline platform runbook 12, connection pooling (excerpt)
+    Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted.
+    A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter.
+    Mode changes are routine. A service that depends on a pool staying in one mode is out of standard.
+ev-pooler-config:
+  before: |
+    pgbouncer 1.24, pool policy-db
+    mode: transaction        (unchanged since 22 October)
+    server_pool: 20
+    max_clients: 200
+  after: |
+    pgbouncer 1.24, pool policy-db
+    mode: session            (changed today at 15:10)
+    server_pool: 20
+    max_clients: 200
+ev-pooler-stats:
+  before: |
+    time   server_connections  client_connections  waiting
+    11:00  8                    44                  0
+    11:15  9                    44                  0
+    11:30  8                    43                  0
+    11:45  9                    44                  0
+    12:00  8                    44                  0
+    12:15  9                    44                  0
+    12:30  8                    44                  0
+    12:45  9                    44                  0
+    13:00  8                    44                  0
+    13:15  9                    45                  0
+    13:30  8                    44                  0
+    13:45  8                    46                  0
+    14:00  9                    44                  0
+    14:15  8                    45                  0
+    14:30  8                    46                  0
+    14:45  9                    45                  0
+    15:00  8                    44                  0
+  after: |
+    time   server_connections  client_connections  waiting
+    12:15  9                    44                  0
+    12:30  8                    44                  0
+    13:00  8                    44                  0
+    14:00  9                    44                  0
+    15:00  8                    44                  0
+    15:15  44                   44                  0
+ev-scope-audit:
+  before: |
+    Plugin scope audit: the team scope each policy read ran under, against the session that asked
+    time   policy_reads  own_team  other_team
+    11:00  1198          1198      0
+    11:15  1204          1204      0
+    11:30  1191          1191      0
+    11:45  1210          1210      0
+    12:00  1196          1196      0
+    12:15  1202          1202      0
+    12:30  1188          1188      0
+    12:45  1193          1085      108
+    13:00  1201          1091      110
+    13:15  1189          1082      107
+    13:30  1206          1097      109
+    13:45  1195          1086      109
+    14:00  1208          1098      110
+    14:15  1192          1083      109
+    14:30  1203          1093      110
+    14:45  1190          1081      109
+    15:00  1205          1095      110
+  after: |
+    Plugin scope audit: the team scope each policy read ran under, against the session that asked
+    time   policy_reads  own_team  other_team
+    12:30  1188          1188      0
+    13:00  1201          1091      110
+    14:00  1208          1098      110
+    15:00  1205          1095      110
+    15:15  1199          1199      0
+ev-plugin-requests:
+  before: |
+    Tier the plugin chose per 15 minutes
+    time   requests  premium  standard  economy
+    12:15  1202      361      479       362
+    12:30  1188      356      475       357
+    12:45  1193      250      476       467
+    13:00  1201      252      480       469
+    13:30  1206      251      482       473
+    14:00  1208      253      483       472
+    14:30  1203      251      481       471
+    15:00  1205      252      482       471
+  after: |
+    Tier the plugin chose per 15 minutes
+    time   requests  premium  standard  economy
+    12:30  1188      356      475       357
+    13:00  1201      252      480       469
+    14:00  1208      253      483       472
+    15:00  1205      252      482       471
+    15:15  1199      359      479       361
+ev-audit:
+  before: |
+    time   action                                       by
+    14:10  console release 5.9.2                         devtools
+    12:30  routing plugin 3.4.0 rolled out to all users  tomas

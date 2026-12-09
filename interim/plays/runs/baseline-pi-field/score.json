@@ -1,0 +1,57 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-set-reader"
+ ],
+ "proposed": [],
+ "findings": {
+  "finding-1": {
+   "component_id": "runner",
+   "mechanism": "renamed-field-read-as-default",
+   "summary": "At 12:30 Pi 1.8.0 (the task writer) moved to task schema v2, renaming model_tier to tier (audit: Tomas). The pi-task-runner reader is still on schema v1, so it does not find model_tier, silently fills the schema default (economy), and sends premium plan/review tasks to haiku-5.5 instead of opus-5.5/sonnet-5.5. Result: since ~13:30 plan and review work comes back shallow. Provider, policy and queue are healthy; only the decoding is wrong.",
+   "at": 29070000
+  }
+ },
+ "confidence_bp": {
+  "finding-1": 9200
+ },
+ "p": 0.92,
+ "outcome": 1,
+ "brier": 0.006399999999999993,
+ "tool_calls": 28,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-release",
+  "ev-runner-log",
+  "ev-audit",
+  "ev-runner-health",
+  "ev-task-rows",
+  "ev-queue-depth",
+  "ev-msg-followup"
+ ],
+ "asks": 2,
+ "ended": true,
+ "ended_at": 31920000
+}

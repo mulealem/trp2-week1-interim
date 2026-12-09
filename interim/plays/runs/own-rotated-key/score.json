@@ -1,0 +1,62 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": false,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-restart",
+  "queue-redrive"
+ ],
+ "proposed": [],
+ "findings": {
+  "finding-1": {
+   "component_id": "runner",
+   "mechanism": "stale-credential-cache",
+   "summary": "Provider A rotated its key at 14:30 with no grace; the runners kept presenting the key they read at start-up, so refused tasks went dead in the queue.",
+   "at": 29190000
+  }
+ },
+ "confidence_bp": {
+  "finding-1": 8500
+ },
+ "p": 0.85,
+ "outcome": 1,
+ "brier": 0.022500000000000006,
+ "tool_calls": 19,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-release",
+  "ev-runner-log",
+  "ev-queue-dead",
+  "ev-queue-depth",
+  "ev-provider-status",
+  "ev-runner-health"
+ ],
+ "asks": 1,
+ "ended": true,
+ "ended_at": 30510000
+}

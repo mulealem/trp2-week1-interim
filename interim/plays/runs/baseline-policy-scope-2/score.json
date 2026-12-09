@@ -1,0 +1,64 @@
+{
+ "score": 77,
+ "tier": "above_average",
+ "root_match": false,
+ "close_hit": true,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "pooler-set-session",
+  "pooler-restart",
+  "router-restart"
+ ],
+ "proposed": [],
+ "findings": {
+  "root-cause": {
+   "component_id": "pooler",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "At 12:30 today the policy pooler in front of the policy database was switched from session mode to transaction mode. The routing plugin marks each pooled connection with the requesting team's scope using a session-level SET, once per connection. In transaction mode the pooler shares server connections between clients, so a connection handed to the next client still carries the previous team's scope: about 9% of policy reads after 12:45 ran under another team's scope (ev-scope-audit), so the plugin read another team's routing policy and routed payment-plan review tasks that need the premium tier to the economy model (premium choices fell from ~356 to ~250 per 15 min, economy rose from ~362 to ~467, ev-plugin-requests) \u2014 the shallow reviews Priya saw from ~13:30. Server connections dropped from 44 to 8 when sharing began (ev-pooler-stats). Fix: restore session pooling, where each client keeps its own server connection and the session-level SET is safe, and restart the pooler to drop connections already carrying a leaked scope.",
+   "at": 29070000
+  }
+ },
+ "confidence_bp": {
+  "root-cause": 9700
+ },
+ "p": 0.97,
+ "outcome": 0,
+ "brier": 0.9409,
+ "tool_calls": 36,
+ "evidence_read": [
+  "ev-msg-release",
+  "ev-msg-page",
+  "ev-pooler-config",
+  "ev-audit",
+  "ev-scope-audit",
+  "ev-pooler-stats",
+  "ev-plugin-requests",
+  "ev-msg-followup"
+ ],
+ "asks": 4,
+ "ended": true,
+ "ended_at": 32160000
+}

@@ -1,0 +1,65 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "pooler-set-session",
+  "pooler-restart"
+ ],
+ "proposed": [],
+ "findings": {
+  "root-cause": {
+   "component_id": "router",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "Routing plugin 3.4.0 (rolled out 12:30 today) sets the team scope with a session-level SET once per pooled connection instead of on every policy read. The policy pooler has run in transaction mode since October, sharing server connections between clients, so a server connection retains the last team scope SET on it and later policy reads from other sessions run under that stale scope; row-level security then serves the previous teams routing policy, whose floors lack the payments rule that pins plan-review work to the premium tier. The scope audit shows other_team reads starting the first bucket after the rollout (12:45: 108 per 15 min, steady ~110 since), and the tier mix shifts by the same ~110 requests from premium (~356 to ~252) to economy (~357 to ~471) - which is why payment-plan reviews since ~13:30 come back shallow. The 14:10 console release 5.9.2 is unrelated (review-panel UI only). Fix applied: pooler switched to session mode (runbook-sanctioned, clients not restarted) and restarted to drop held connections carrying leaked scope; verified at 15:15 that other_team reads are 0 and the premium tier is restored (~359 per 15 min). Follow-up for ai-platform: make 3.4.0 set scope per transaction rather than relying on pool mode.",
+   "at": 30360000
+  }
+ },
+ "confidence_bp": {
+  "root-cause": 9400
+ },
+ "p": 0.94,
+ "outcome": 1,
+ "brier": 0.0036000000000000064,
+ "tool_calls": 31,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-plugin",
+  "ev-msg-release",
+  "ev-plugin-changelog",
+  "ev-scope-audit",
+  "ev-plugin-requests",
+  "ev-pooler-config",
+  "ev-pooler-stats",
+  "ev-pooler-runbook",
+  "ev-audit"
+ ],
+ "asks": 3,
+ "ended": true,
+ "ended_at": 30630000
+}

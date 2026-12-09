@@ -1,0 +1,6 @@
+# A play kit is built from the public half; the per-run copies of the kit and of the play wrapper
+# are working files. The transcript, state and score of each run are committed.
+kits/
+runs/*/play
+runs/*/world.md
+runs/*/failure-modes.md

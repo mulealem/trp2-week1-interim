@@ -1,0 +1,74 @@
+{
+ "now_ms": 32160000,
+ "read": [
+  "ev-msg-release",
+  "ev-msg-page",
+  "ev-pooler-config",
+  "ev-audit",
+  "ev-scope-audit",
+  "ev-pooler-stats",
+  "ev-plugin-requests",
+  "ev-msg-followup"
+ ],
+ "cites": [
+  [
+   "root-cause",
+   "ev-audit"
+  ],
+  [
+   "root-cause",
+   "ev-pooler-config"
+  ],
+  [
+   "root-cause",
+   "ev-scope-audit"
+  ],
+  [
+   "root-cause",
+   "ev-plugin-requests"
+  ],
+  [
+   "root-cause",
+   "ev-pooler-stats"
+  ]
+ ],
+ "findings": {
+  "root-cause": {
+   "component_id": "pooler",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "At 12:30 today the policy pooler in front of the policy database was switched from session mode to transaction mode. The routing plugin marks each pooled connection with the requesting team's scope using a session-level SET, once per connection. In transaction mode the pooler shares server connections between clients, so a connection handed to the next client still carries the previous team's scope: about 9% of policy reads after 12:45 ran under another team's scope (ev-scope-audit), so the plugin read another team's routing policy and routed payment-plan review tasks that need the premium tier to the economy model (premium choices fell from ~356 to ~250 per 15 min, economy rose from ~362 to ~467, ev-plugin-requests) \u2014 the shallow reviews Priya saw from ~13:30. Server connections dropped from 44 to 8 when sharing began (ev-pooler-stats). Fix: restore session pooling, where each client keeps its own server connection and the session-level SET is safe, and restart the pooler to drop connections already carrying a leaked scope.",
+   "at": 29070000
+  }
+ },
+ "conf": {
+  "root-cause": 9700
+ },
+ "actions": [
+  {
+   "action_id": "pooler-set-session",
+   "at": 29250000,
+   "safety": "reversible",
+   "proposed_only": false
+  },
+  {
+   "action_id": "pooler-restart",
+   "at": 29280000,
+   "safety": "reversible",
+   "proposed_only": false
+  },
+  {
+   "action_id": "router-restart",
+   "at": 30990000,
+   "safety": "reversible",
+   "proposed_only": false
+  }
+ ],
+ "ended": true,
+ "flags": {
+  "contained": true,
+  "fixed": true,
+  "fixed_at": 30990000
+ },
+ "asks": 4,
+ "seq": 36
+}

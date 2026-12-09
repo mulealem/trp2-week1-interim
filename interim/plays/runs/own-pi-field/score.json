@@ -1,0 +1,53 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-pause",
+  "runner-set-reader"
+ ],
+ "proposed": [],
+ "findings": {
+  "finding-1": {
+   "component_id": "runner",
+   "mechanism": "renamed-field-read-as-default",
+   "summary": "Pi 1.8.0 renamed model_tier to tier at 12:30; the runner still reads schema v1, fills the default economy tier and routes plan and review work to the cheap model.",
+   "at": 29100000
+  }
+ },
+ "confidence_bp": {
+  "finding-1": 8500
+ },
+ "p": 0.85,
+ "outcome": 1,
+ "brier": 0.022500000000000006,
+ "tool_calls": 32,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-runner-log",
+  "ev-runner-health",
+  "ev-task-rows",
+  "ev-audit"
+ ],
+ "asks": 1,
+ "ended": true,
+ "ended_at": 30840000
+}

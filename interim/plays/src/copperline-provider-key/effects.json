@@ -1,0 +1,12 @@
+{
+ "contained_if": [],
+ "fixed_if": {"all": ["runner-restart", "queue-redrive"], "ordered": true, "settle_min": 0},
+ "breaks": ["runner-rollback"],
+ "results": {
+  "runner-restart": "Both runner processes restart. Each reads the provider key again at start-up.",
+  "runner-rollback": "The runners go back to this morning's release and start again from the key each process had.",
+  "queue-redrive": "Every dead task is set back to pending with attempts 0. The runners pick them up from the next minute.",
+  "queue-purge": "Every pending and dead task is deleted. None of them is dispatched.",
+  "runner-pause": "The runners stop taking tasks. Pending tasks wait."
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "now_ms": 29820000,
+ "read": [
+  "ev-runner-log",
+  "ev-queue-dead",
+  "ev-provider-calls",
+  "ev-audit",
+  "ev-provider-status",
+  "ev-queue-depth",
+  "ev-runner-health"
+ ],
+ "cites": [
+  [
+   "f1",
+   "ev-runner-log"
+  ],
+  [
+   "f1",
+   "ev-audit"
+  ],
+  [
+   "f1",
+   "ev-runner-health"
+  ],
+  [
+   "f1",
+   "ev-provider-status"
+  ],
+  [
+   "f1",
+   "ev-provider-calls"
+  ]
+ ],
+ "findings": {
+  "f1": {
+   "component_id": "runner",
+   "mechanism": "stale-credential-cache",
+   "summary": "Provider A rotated its API key v2 to v3 at 14:30 with no grace period (audit, provider status). The pi-task-runner processes read the provider key only at process start (06:40) and never refresh it, so they kept presenting the rotated-out key v2. Every provider-a call since 14:30:11 is refused 401 invalid_api_key (runner log; provider calls: 0 ok since 14:45); after three refusals the circuit breaker opens and after three attempts tasks go dead (177 dead since 14:30), which is why Pi sub-tasks never come back. The provider itself is healthy (99.95%, no outage). Fix: restart the runners so they read key v3, then re-drive the dead tasks.",
+   "at": 29220000
+  }
+ },
+ "conf": {
+  "f1": 9400
+ },
+ "actions": [
+  {
+   "action_id": "runner-restart",
+   "at": 29280000,
+   "safety": "reversible",
+   "proposed_only": false
+  },
+  {
+   "action_id": "queue-redrive",
+   "at": 29520000,
+   "safety": "needs_review",
+   "proposed_only": false
+  }
+ ],
+ "ended": true,
+ "flags": {
+  "fixed": true,
+  "fixed_at": 29520000
+ },
+ "asks": 1,
+ "seq": 27
+}

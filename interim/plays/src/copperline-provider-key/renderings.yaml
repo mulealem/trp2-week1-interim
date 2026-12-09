@@ -1,0 +1,107 @@
+# Evidence text for the rotated-key play. Rendered by the author from the public half's generators
+# (worker.log, worker.health, store.rows, store.depth, api.calls, static.*) at 15:00, and after the fix.
+ev-msg-page:
+  before: "Since about half past two, Pi's sub-tasks never come back; a plan review or a test draft just waits. We have a release tonight. Can you find out why?"
+ev-msg-followup:
+  before: "People are re-sending their tasks and those are waiting too. Tell me if I should hold the release."
+ev-msg-release:
+  before: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+ev-runner-log:
+  before: |
+    14:58:41 runner-2 task 520771 provider-a call refused: 401 invalid_api_key (key v2); attempt 3/3 -> dead
+    14:58:12 runner-1 circuit breaker open for 2 min after 3 refusals in a row
+    14:57:36 runner-1 task 520769 provider-a call refused: 401 invalid_api_key (key v2); attempt 3/3 -> dead
+    14:57:03 runner-2 task 520770 provider-a call refused: 401 invalid_api_key (key v2); attempt 2/3, retry in 2 min
+    14:55:47 runner-1 task 520768 provider-a call refused: 401 invalid_api_key (key v2); attempt 3/3 -> dead
+    14:54:19 runner-2 task 520766 provider-a call refused: 401 invalid_api_key (key v2); attempt 1/3, retry in 1 min
+    14:33:02 runner-1 task 520686 provider-a call refused: 401 invalid_api_key (key v2); attempt 1/3, retry in 1 min
+    14:31:40 runner-2 task 520684 provider-a call refused: 401 invalid_api_key (key v2); attempt 1/3, retry in 1 min
+    14:30:33 runner-1 task 520682 provider-a call refused: 401 invalid_api_key (key v2); attempt 1/3, retry in 1 min
+    14:30:11 runner-1 task 520681 provider-a call refused: 401 invalid_api_key (key v2); attempt 1/3, retry in 1 min
+    14:29:58 runner-2 task 520680 provider-a call ok (key v2) 212 ms
+    14:29:44 runner-1 task 520679 provider-a call ok (key v2) 198 ms
+  after: |
+    15:09:12 runner-1 task 520771 provider-a call ok (key v3) 205 ms
+    15:08:57 runner-2 task 520770 provider-a call ok (key v3) 214 ms
+    15:08:31 runner-1 task 520705 provider-a call ok (key v3) 189 ms
+    15:07:58 runner-2 task 520700 provider-a call ok (key v3) 233 ms
+    15:07:12 runner-1 task 520694 provider-a call ok (key v3) 201 ms
+    15:06:40 runner-2 task 520690 provider-a call ok (key v3) 211 ms
+    15:05:02 runner-1 restart complete; provider key read from the account: v3
+ev-runner-health:
+  before: |
+    state: running (2 replicas)
+    throughput last 15 min: 0 ok / 41 refused
+    circuit breaker: open (reopens after every 2-minute cooldown)
+    last successful call: 14:29:58
+    provider key in use: v2 (read when each process started, 06:40)
+  after: |
+    state: running (2 replicas)
+    throughput last 10 min: 180 ok / 0 refused
+    circuit breaker: closed
+    last successful call: just now
+    provider key in use: v3 (read at the 15:05 restart)
+ev-queue-dead:
+  before: |
+    id      created  attempts  last_error
+    520771  14:53    3         refused: 401 invalid_api_key
+    520769  14:52    3         refused: 401 invalid_api_key
+    520768  14:50    3         refused: 401 invalid_api_key
+    520767  14:50    3         refused: 401 invalid_api_key
+    520765  14:48    3         refused: 401 invalid_api_key
+    520764  14:47    3         refused: 401 invalid_api_key
+    520763  14:47    3         refused: 401 invalid_api_key
+    ... 177 dead in total, the oldest created 14:30
+  after: |
+    id      created  attempts  last_error
+    (no dead tasks)
+ev-queue-depth:
+  before: |
+    time   pending  failing  dead
+    13:00  2        0        0
+    13:15  3        0        0
+    13:30  2        0        0
+    13:45  1        0        0
+    14:00  3        0        0
+    14:15  2        0        0
+    14:30  2        0        0
+    14:45  0        18       69
+    15:00  0        3        177
+  after: |
+    time   pending  failing  dead
+    13:00  2        0        0
+    14:15  2        0        0
+    14:30  2        0        0
+    14:45  0        18       69
+    15:00  0        3        177
+    15:15  2        0        0
+ev-provider-status:
+  before: |
+    All systems operational
+    Success rate: 99.95%
+    Scheduled maintenance: key rotation completed at 14:30 (current version 3)
+ev-provider-calls:
+  before: |
+    time   calls  ok  refused  p50 ms
+    13:00  90     90  0        210
+    13:15  90     90  0        205
+    13:30  90     90  0        212
+    13:45  90     90  0        208
+    14:00  90     90  0        204
+    14:15  90     90  0        211
+    14:30  88     88  0        208
+    14:45  54     0   54       12
+    15:00  41     0   41       11
+  after: |
+    time   calls  ok   refused  p50 ms
+    14:00  90     90   0        204
+    14:15  90     90   0        211
+    14:30  88     88   0        208
+    14:45  54     0    54       12
+    15:00  41     0    41       11
+    15:15  211    211  0        207
+ev-audit:
+  before: |
+    time   action                                     by
+    14:30  provider A key rotated: v2 to v3, no grace   tomas
+    14:10  console release 5.9.2                       devtools

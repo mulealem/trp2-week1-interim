@@ -1,0 +1,32 @@
+# Project-local tooling (uv, managed Python, the Harbor venv, downloads)
+.tools/
+
+# Editor / agent session state
+.zcode/
+.vscode/
+.idea/
+
+# Secrets never live in the repository; the key file is kept outside it.
+*.env
+.env*
+secrets*
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+plugin/dist/
+
+# Large intermediates from benchmark runs. The graded outputs in runs/ are
+# committed deliberately (see platform/runs governance in the README).
+runs/**/*.workspace/
+runs/**/workspace/
+*.tar
+*.tar.gz
+
+# The package zip is rebuilt from interim/world/ by interim/pack.py.
+interim/*.zip
