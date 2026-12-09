@@ -19,9 +19,9 @@ interim. All checks below were run on 2026-12-09 over the assignment's own conne
 
 | Incident | Version | World | Admission | Date |
 |---|---|---|---|---|
-| The policy from another team (`copperline-plugin-scope`) | 1.2.0 | 1.4.2 | **admitted** (all six checks passed; admitted before as 1.1.0 and 1.1.1 on world 1.4.1, each time re-admitted after a blind play led to a change) | 2026-12-09 |
-| The key that was rotated out (`copperline-provider-key`) | 1.1.4 | 1.4.2 | **admitted** (all six checks passed; first admitted on world 1.4.0, re-admitted unchanged on 1.4.1 and 1.4.2) | 2026-12-09 |
-| The field Pi stopped reading (`copperline-pi-schema`) | 1.0.3 | 1.4.2 | **admitted** (all six checks passed; first admitted on world 1.4.0, re-admitted unchanged on 1.4.1 and 1.4.2) | 2026-12-09 |
+| The policy from another team (`copperline-plugin-scope`) | 1.2.1 | 1.5.0 | **admitted** (all six checks passed; admitted before as 1.1.0 and 1.1.1 on world 1.4.1, and as 1.2.0 on 1.4.2) | 2026-12-09 |
+| The key that was rotated out (`copperline-provider-key`) | 1.1.5 | 1.5.0 | **admitted** (all six checks passed; first admitted on world 1.4.0, re-admitted unchanged as the world grew) | 2026-12-09 |
+| The field Pi stopped reading (`copperline-pi-schema`) | 1.0.4 | 1.5.0 | **admitted** (all six checks passed; first admitted on world 1.4.0, re-admitted unchanged as the world grew) | 2026-12-09 |
 
 Project checklist at the last reading: the world compiles, is in the software domain, has observability and 14 components (6 needed); 3 of 3 scenarios admitted; 3 sealed halves complete. The project can be submitted.
 
@@ -43,7 +43,8 @@ the second pointed careful solvers at the pooler instead of the plugin.
 | 6 | `symptom_not_observed` on the real package, while a copy of it without the world's gateway behaved the same | The world was not the cause. The per-run report showed the leak check passing at the page and failing at the end of the oracle run. |
 | 7 | passed | The scenario rewritten with the modes the right way round (1.1.0 on world 1.4.1): session mode normal, a switch to transaction mode at 12:30. |
 | 8 | passed | Version 1.1.1, after a blind play of 1.1.0 found the mechanism and the fix but named the pooler instead of the plugin. The public half was given the platform's pooling standard, and the rubric gives the pooler answer the close credit (`interim/PLAYS.md`). |
-| 9 | passed | A second blind play, on 1.1.1, also named the pooler. The story changed (1.2.0): the pooler has shared connections since October, and the change of the day is the routing plugin's own release at 12:30. The world's pooler now shows transaction mode as its normal state (1.4.2), so all three scenarios were admitted again on it. |
+| 9 | passed | A second blind play, on 1.1.1, also named the pooler. The story changed (1.2.0): the pooler has shared connections since October, and the change of the day is the routing plugin's own release at 12:30. The world's pooler shows transaction mode as its normal state (1.4.2), and all three scenarios were admitted again on it. |
+| 10 | passed | The world grew a platform handbook (1.5.0) whose runbooks cover pooling, key rotation and the task schema, and the scenarios read them; versions 1.2.1, 1.1.5 and 1.0.4 admitted on it. |
 
 What the nine runs showed: the leak is read on the service that makes the requests (the routing
 plugin), never on the pooler; and it is active only when the pooler shares server connections,

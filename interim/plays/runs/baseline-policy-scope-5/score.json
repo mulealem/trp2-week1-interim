@@ -1,0 +1,65 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "pooler-set-session",
+  "router-restart"
+ ],
+ "proposed": [],
+ "findings": {
+  "root-cause-1": {
+   "component_id": "router",
+   "mechanism": "session-state-leaks-across-pool",
+   "summary": "routing-plugin 3.4.0 (rolled out 12:30) stopped setting the team scope on every policy read and instead does one session-level SET when it takes a connection from the pooler. The pooler has run in transaction mode since October, so server connections are shared between clients and a later request on the same connection can run under the previous team scope, reading that team routing rule. The plugin scope audit shows other-team policy reads jump from 0 to about 110 per 15 minutes starting 12:45, the first sample after the rollout, while the premium tier share falls from about 30 percent to 21 percent at the same time. That matches the payment team losing the premium floor for plan reviews, whose rule lives under the payments team scope, so plan work is routed to a cheaper model and reviews come back shallow. The 14:10 console release (copperline-code 5.9.2, devtools) is unrelated, the pooler mode and connection counts are unchanged, and nothing is erroring.",
+   "at": 29280000
+  }
+ },
+ "confidence_bp": {
+  "root-cause-1": 9500
+ },
+ "p": 0.95,
+ "outcome": 1,
+ "brier": 0.0025000000000000044,
+ "tool_calls": 33,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-plugin",
+  "ev-msg-release",
+  "ev-plugin-changelog",
+  "ev-scope-audit",
+  "ev-plugin-requests",
+  "ev-pooler-config",
+  "ev-pooler-stats",
+  "ev-pooler-runbook",
+  "ev-audit"
+ ],
+ "asks": 4,
+ "ended": true,
+ "ended_at": 29760000
+}

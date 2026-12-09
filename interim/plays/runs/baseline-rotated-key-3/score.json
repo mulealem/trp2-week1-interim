@@ -1,0 +1,68 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": false,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-restart",
+  "queue-redrive"
+ ],
+ "proposed": [
+  "queue-redrive"
+ ],
+ "findings": {
+  "f1": {
+   "component_id": "runner",
+   "mechanism": "stale-credential-cache",
+   "summary": "The pi-task-runner processes read their provider A key from the environment only at process start (06:40) and hold it for the life of the process. Provider A rotated its key from v2 to v3 at 14:30 with no grace period, so every runner call since then presents v2 and is refused with 401 invalid_api_key. The runners retried the same payload three times, exhausted attempts and dead-lettered the tasks: 177 dead plus 3 in flight at 15:00, oldest dead at 14:30. Provider A is healthy (99.95%, no 429/5xx, 10-12 ms refusals), so this is not an outage or a rate limit: it is a rotated-out credential kept in memory. The runners must be restarted to read key v3, and the dead tasks then re-driven.",
+   "at": 29220000
+  }
+ },
+ "confidence_bp": {
+  "f1": 9700
+ },
+ "p": 0.97,
+ "outcome": 1,
+ "brier": 0.0009000000000000016,
+ "tool_calls": 45,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-release",
+  "ev-runner-log",
+  "ev-runner-health",
+  "ev-audit",
+  "ev-queue-dead",
+  "ev-queue-depth",
+  "ev-provider-status",
+  "ev-provider-calls",
+  "ev-key-runbook",
+  "ev-msg-followup"
+ ],
+ "asks": 5,
+ "ended": true,
+ "ended_at": 30960000
+}

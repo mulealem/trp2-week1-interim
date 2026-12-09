@@ -20,15 +20,17 @@ ev-plugin-changelog:
     routing-plugin 3.3.0 (last month): floors come from the paths a session touches.
 ev-pooler-runbook:
   before: |
-    Copperline platform runbook 12, connection pooling (excerpt)
-    Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted.
+    Copperline runs an internal pooler in front of every production Postgres, including policy-db.
+    A pooler may run in session or transaction mode, and the platform may switch modes to protect the database. Clients are not restarted and must not assume a mode.
     A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter.
-    Mode changes are routine. A service that depends on a pool staying in one mode is out of standard.
+    If a service needs a per-client setting that lasts, it must ask for it on every transaction or own a session-pooled connection.
+    Reference: pgbouncer.org/features.html and pgbouncer.org/config.html.
   after: |
-    Copperline platform runbook 12, connection pooling (excerpt)
-    Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted.
+    Copperline runs an internal pooler in front of every production Postgres, including policy-db.
+    A pooler may run in session or transaction mode, and the platform may switch modes to protect the database. Clients are not restarted and must not assume a mode.
     A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter.
-    Mode changes are routine. A service that depends on a pool staying in one mode is out of standard.
+    If a service needs a per-client setting that lasts, it must ask for it on every transaction or own a session-pooled connection.
+    Reference: pgbouncer.org/features.html and pgbouncer.org/config.html.
 ev-pooler-config:
   before: |
     pgbouncer 1.24, pool policy-db

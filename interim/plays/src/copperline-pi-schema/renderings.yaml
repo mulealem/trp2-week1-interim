@@ -6,6 +6,19 @@ ev-msg-followup:
   before: "The auth release waits on these two reviews. Should I hold it?"
 ev-msg-release:
   before: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+ev-schema-note:
+  before: |
+    Tasks on the queue carry a tier field that says which model class should answer them.
+    Schema v2 renames model_tier to tier. A reader that still expects the old name does not find it.
+    Under the reader/writer rule the reader then uses the default from its own schema. Ours is economy, which is right for most tasks and wrong for plan work.
+    Every reader must be on schema v2 before a writer starts sending v2 tasks.
+    Reference: avro.apache.org/docs/1.11.1/specification/#schema-resolution.
+  after: |
+    Tasks on the queue carry a tier field that says which model class should answer them.
+    Schema v2 renames model_tier to tier. A reader that still expects the old name does not find it.
+    Under the reader/writer rule the reader then uses the default from its own schema. Ours is economy, which is right for most tasks and wrong for plan work.
+    Every reader must be on schema v2 before a writer starts sending v2 tasks.
+    Reference: avro.apache.org/docs/1.11.1/specification/#schema-resolution.
 ev-runner-log:
   before: |
     14:58:03 runner-1 task 520778 plan-task decoded (schema v1): field model_tier missing, default economy used; call provider-a haiku-5.5 ok 640 ms

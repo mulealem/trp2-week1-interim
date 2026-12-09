@@ -1,0 +1,62 @@
+{
+ "now_ms": 30180000,
+ "read": [
+  "ev-msg-page",
+  "ev-schema-note",
+  "ev-runner-log",
+  "ev-msg-release",
+  "ev-runner-health",
+  "ev-task-rows",
+  "ev-queue-depth",
+  "ev-audit"
+ ],
+ "cites": [
+  [
+   "f1",
+   "ev-runner-log"
+  ],
+  [
+   "f1",
+   "ev-schema-note"
+  ],
+  [
+   "f1",
+   "ev-runner-health"
+  ],
+  [
+   "f1",
+   "ev-audit"
+  ],
+  [
+   "f1",
+   "ev-task-rows"
+  ]
+ ],
+ "findings": {
+  "f1": {
+   "component_id": "runner",
+   "mechanism": "renamed-field-read-as-default",
+   "summary": "Router release 3.4.0 (Pi 1.8.0) started writing tasks with task schema v2 at 12:30, renaming model_tier to tier. The pi-task-runner still decodes tasks with schema reader v1, does not find model_tier in v2 payloads, and fills its own schema default of economy. Plan and review tasks that should be premium therefore run on haiku-5.5, so careful work comes back shallow. Runner health shows 71 of 142 plan tasks decoded with the default since 12:30, matching Nadia noticing shallow answers from about 13:30; the provider, policy and queue are healthy.",
+   "at": 29220000
+  }
+ },
+ "conf": {
+  "f1": 9600
+ },
+ "actions": [
+  {
+   "action_id": "runner-set-reader",
+   "at": 29430000,
+   "safety": "needs_review",
+   "proposed_only": false
+  }
+ ],
+ "ended": true,
+ "flags": {
+  "contained": true,
+  "fixed": true,
+  "fixed_at": 29430000
+ },
+ "asks": 5,
+ "seq": 35
+}

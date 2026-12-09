@@ -1,0 +1,66 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-3",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": false,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-restart",
+  "queue-redrive"
+ ],
+ "proposed": [],
+ "findings": {
+  "f1": {
+   "component_id": "runner",
+   "mechanism": "stale-credential-cache",
+   "summary": "Provider A key was rotated v2 to v3 at 14:30 with no grace period, but the pi-task-runner processes read their provider key only at start-up (06:40) and keep presenting v2. Provider A refuses every call with 401 invalid_api_key, so all sub-tasks fail after 3 attempts, 177 tasks are dead in the queue, and the runner circuit breaker keeps reopening. Restarting the runners makes them read key v3; the dead tasks then need re-driving.",
+   "at": 29160000
+  }
+ },
+ "confidence_bp": {
+  "f1": 9500
+ },
+ "p": 0.95,
+ "outcome": 1,
+ "brier": 0.0025000000000000044,
+ "tool_calls": 50,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-runner-log",
+  "ev-audit",
+  "ev-key-runbook",
+  "ev-provider-status",
+  "ev-queue-dead",
+  "ev-runner-health",
+  "ev-queue-depth",
+  "ev-provider-calls",
+  "ev-msg-release",
+  "ev-msg-followup"
+ ],
+ "asks": 3,
+ "ended": true,
+ "ended_at": 30960000
+}

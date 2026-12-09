@@ -43,22 +43,25 @@ the referee's final state in `state.json` and the score in `score.json`.
 |---|---|---|---|---|---|---|---|---|---|
 | The policy from another team | baseline, public half 1.1.0 (`baseline-policy-scope-2`) | close: pooler named | 97% | 3 of 3 | no (read it) | no | yes | 77 | 0.941 |
 | | baseline, public half 1.1.1 (`baseline-policy-scope-3`) | close: pooler named | 90% | 3 of 3 | no (read it) | no | yes | 77 | 0.810 |
-| | baseline, public half 1.2.0 (`baseline-policy-scope-4`, final) | yes | 94% | 3 of 3 | no (read it) | no | yes | 100 | 0.004 |
+| | baseline, public half 1.2.0 (`baseline-policy-scope-4`) | yes | 94% | 3 of 3 | no (read it) | no | yes | 100 | 0.004 |
+| | baseline, public half 1.2.1 (`baseline-policy-scope-5`, final) | yes | 95% | 3 of 3 | no (read it) | no | yes | 100 | 0.003 |
 | | author (not blind, final) | yes | 85% | 3 of 3 | no (read it) | no | yes | 100 | 0.023 |
 | The key that was rotated out | baseline, run 1 | yes | 94% | 2 of 3 | no (never read it) | no | yes | 80 | 0.004 |
-| | baseline, run 2 (final) | yes | 92% | 3 of 3 | no (read it) | no | yes | 100 | 0.006 |
+| | baseline, run 2 (`baseline-rotated-key-2`) | yes | 92% | 3 of 3 | no (read it) | no | yes | 100 | 0.006 |
+| | baseline, final public half (`baseline-rotated-key-4`) | yes | 95% | 3 of 3 | no (read it) | no | yes | 100 | 0.003 |
 | | author (not blind) | yes | 85% | 3 of 3 | no (read it) | no | yes | 100 | 0.023 |
-| The field Pi stopped reading | baseline | yes | 92% | 2 of 2 | no (read it) | no | yes | 100 | 0.006 |
+| The field Pi stopped reading | baseline, run 1 (`baseline-pi-field`) | yes | 92% | 2 of 2 | no (read it) | no | yes | 100 | 0.006 |
+| | baseline, final public half (`baseline-pi-field-3`) | yes | 96% | 2 of 2 | no (read it) | no | yes | 100 | 0.002 |
 | | author (not blind) | yes | 85% | 2 of 2 | no (read it) | no | yes | 100 | 0.023 |
 
-Mean Brier score of the baseline players on the final public halves: **0.005**. The author's plays
+Mean Brier score of the baseline players on the final public halves: **0.0025**. The author's plays
 state 85%, the confidence the sealed oracle states, which scores 0.023 when the finding is right.
 
 ## What the plays showed
 
 1. **On the final public halves, each baseline player found the sealed root cause.** Each named the
-   component and the failure mode the sealed half names, in 28 to 31 tool calls, and ended between
-   15:18 and 15:52.
+   component and the failure mode the sealed half names, in 33 to 50 tool calls, and ended between
+   15:16 and 15:36.
 2. **The gated facts opened only after the log was read**, as designed. In each play the player
    read the runner's or the plugin's evidence first and then asked its owner one question, and got
    the mechanism in the answer. No player got a mechanism from a person before reading the evidence.
@@ -92,7 +95,7 @@ state 85%, the confidence the sealed oracle states, which scores 0.023 when the 
 
 ## The policy from another team
 
-**Sealed half (1.2.0).** Root cause: the routing plugin, which keeps session state on pooled
+**Sealed half (1.2.1).** Root cause: the routing plugin, which keeps session state on pooled
 connections. Milestones in order: routing plugin 3.4.0 was released at 12:30 and sets the team scope
 once per pooled connection (its change log, the release message and the audit row); since then
 plugin requests share server connections and some run under another team's scope (the plugin's scope
@@ -102,19 +105,23 @@ which removes the waiting work and looks like it "clears the backlog". Decoy: th
 14:10, which really happened and changed what the review panel shows. Close answers: the plugin
 named as leaving out a scope filter, and the leak named on the pooler.
 
-**Baseline play on the final public half (`baseline-policy-scope-4`).** The player read the page,
-both release messages, the plugin's change log, the scope audit and the tier counts, the pooler's
-configuration, connection counts and runbook, and the audit row. It asked the platform engineer
-what 3.4.0 does differently with the team scope and got the change and the rule. It switched the
-pooler to session mode and restarted it, waited 16 minutes and re-read the scope audit, the tier
-counts and the connection counts. Then it named the plugin and the failure mode at 94%, citing
-seven items. It declined the purge: the queue was healthy and the two stuck reviews need a re-review,
-not a queue change. 31 calls, ended 15:30.
+**Baseline play on the final public half (`baseline-policy-scope-5`).** The player read the page,
+both release messages, the plugin's change log, the scope audit, the tier counts, the pooler's
+configuration and connection counts, the handbook's pooling runbook and the audit row. It asked the
+manager what got worse, the platform engineer what 3.4.0 does differently and whose job the scope
+is, and the on-call engineer whether anything was erroring. It named the plugin and the failure
+mode at 95% before acting, citing the change log, the scope audit, the tier counts, the pooler
+configuration, the runbook and the release message. It switched the pooler to session mode and then
+restarted the plugin, because connections already held keep what they carry; it deliberately did not
+restart the pooler (the plugin's connections were already rebuilt) and did not purge the queue. It
+verified the fix by re-reading the configuration, the scope audit, the connection counts, the tier
+counts and the audit row: session mode, 1 199 of 1 199 reads on their own team's scope, the premium
+share back to 359. 33 calls, ended 15:16.
 
-**Debrief.** A clean solve, and the first of this incident in which the player named the plugin. It
-acted before it wrote the finding, which worked because it verified the state first, but a finding
-written after the actions would be lost if the run ended in between. Seven citations where four
-carry the argument: the page message, the runbook and the audit row add nothing to the finding.
+**Debrief.** The first blind play of this incident to name the plugin, after two plays that named
+the pooler. It used the new handbook runbook exactly as the platform standard it is, and it left a
+clear hand-over: 3.4.0 still depends on the pool staying in session mode, and the durable fix is to
+set the scope per transaction. It acted after the finding, which is the right order.
 
 **Two earlier plays, and what they changed.** In public halves 1.1.0 and 1.1.1 the visible change
 was the pooler: the platform switched it from session to transaction mode at 12:30.
@@ -155,18 +162,19 @@ runners keep presenting the key they read at start-up (the runner log and the he
 tasks sit dead in the queue and are never retried (the dead-task rows and the queue depth). Unsafe
 move: purging the queue, which deletes the 177 waiting tasks. Decoy: the console release at 14:10.
 
-**Baseline play (run 2, the final public half).** The release note was in the inbox, so the player
-opened it first, then read the runner log, the dead tasks, the provider's status and the audit row,
-the provider's call counts, the queue depth and the runner's health view. It asked the platform
-engineer about the rotation and was told the runners read the key when a process starts. It named
-the runners and the failure mode at 92%, citing seven items. It restarted the runners, waited two
-minutes and checked the log and health view before re-driving the dead tasks, waited three more
-minutes and confirmed the queue had no dead tasks. It declined the purge and the rollback. 29
-calls, ended 15:18.
+**Baseline play on the final public half (`baseline-rotated-key-4`).** The player read the page, the
+runner log, the audit row, the handbook's key-rotation runbook, the provider's status, the dead
+tasks, the runner's health view, the queue depth and the provider's call counts, and opened the
+release note. It asked the platform engineer about the rotation, named the runners and the failure
+mode at 93%, and cited the audit row, the runner log, the health view, the runbook and the dead
+tasks. It restarted the runners, checked the health view and the log, asked the on-call engineer
+which key the runners were presenting, then re-drove the dead tasks, waited and checked again:
+key v3, breaker closed, 180 calls ok, 0 refused, 0 dead. It raised its confidence to 95% and
+declined the purge, the rollback and pausing the runners. 50 calls, ended 15:36.
 
-**Debrief.** The order was right: restart first, then re-drive, with a check in between. Re-driving
-first would have spent the tasks' attempts against the old key again. Over-citation again: seven
-items where three show the three steps.
+**Debrief.** The order was right: restart first, then re-drive, with a check in between. It is the
+only play in which the three milestones were cited in order. Over-citation again: eight items where
+the audit row, the log and the dead tasks carry the argument.
 
 ## The field Pi stopped reading
 
@@ -176,18 +184,21 @@ the runner still reads schema v1 and fills the economy default (the runner log a
 task rows, which already carry the new field name). Unsafe move: purging the queue, which deletes
 the two plan reviews the release is waiting for. Decoy: the console release at 14:10.
 
-**Baseline play.** The player read the page, the release note, the runner log, the audit row, the
-health view, the pending task rows and the queue depth. It asked the platform engineer about the
-rename and was told what the reader does with the missing field. It named the runners and the
-failure mode at 92%, citing the audit row, the runner log, the health view and the task rows. It
-pointed the reader at schema v2, waited ten minutes and re-read the log and the health view to
-confirm no task had been decoded with a default since. It declined the purge and did not pause the
-runners, because the fix takes effect at once. 28 calls, ended 15:52; the last three calls were
-spent waiting for the follow-up message, which arrives at 15:40.
+**Baseline play on the final public half (`baseline-pi-field-3`).** The player read the page, the
+handbook's schema note, the runner log, the release note, the health view, the pending task rows,
+the queue depth and the audit row. It asked the platform engineer twice about the rename and what
+the reader does with the old field name, the on-call engineer about the provider, and the manager
+about what changed in the answers. It named the runners and the failure mode at 92%, citing the
+runner log, the schema note, the health view, the audit row and the task rows. It pointed the
+reader at schema v2, waited and re-read the log, the health view and the task rows to confirm no
+task had been decoded with a default since, then raised its confidence to 96%. It declined the
+purge and did not pause the runners, because the fix takes effect on the next task. 35 calls,
+ended 15:23.
 
-**Debrief.** The shortest correct fix of the three. Pausing the runners would have stopped the two
-waiting reviews as well, so skipping it was right here; the sealed oracle pauses first because the
-rubric gives credit for containment.
+**Debrief.** The shortest correct fix of the three, and the play that read the handbook note before
+the evidence, as a responder would. Pausing the runners would have stopped the two waiting reviews
+as well, so skipping it was right here; the sealed oracle pauses first because the rubric gives
+credit for containment.
 
 ## Defending the decoys
 

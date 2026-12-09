@@ -1,8 +1,8 @@
 # Public half: "The key that was rotated out".
-# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the solver is paged at 15:00.
+# World: software/copperline-probe (v1.5.0). Virtual t=0 is 07:00; the solver is paged at 15:00.
 id: copperline-provider-key
-version: 1.1.4
-world: {id: software/copperline-probe, version: 1.4.2}
+version: 1.1.5
+world: {id: software/copperline-probe, version: 1.5.0}
 title: The key that was rotated out
 clock_origin: "2026-12-09T07:00:00Z"
 brief:
@@ -162,6 +162,12 @@ evidence:
       params:
         sender: "#releases"
         text: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+  - id: ev-key-runbook
+    component_id: handbook
+    kind: log
+    title: "Handbook: Runbook 9, rotating provider keys"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: handbook, doc_id: kb-key-rotation}}
   - id: ev-runner-log
     component_id: runner
     kind: log

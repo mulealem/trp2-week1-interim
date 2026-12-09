@@ -1,5 +1,5 @@
 id: software/copperline-probe
-version: 1.4.2
+version: 1.5.0
 domain: software
 title: Copperline
 context:
@@ -412,6 +412,87 @@ components:
     card:
       purpose: Records policy changes, key rotations, pooler changes and releases with the person who made them.
       owner: security
+- id: handbook
+  use: builtin/knowledge_base@1
+  title: platform-handbook
+  layout:
+    col: 0
+    row: 1
+  props:
+    team: platform
+    label: KNOWLEDGE BASE · RUNBOOKS
+    stat: 118 documents
+    config:
+    - - Searchable
+      - from the workbench and from the on-call terminal
+    - - Kept by
+      - platform, with security for key handling
+    docs:
+    - id: kb-pooling
+      title: "Runbook 12: connection pooling"
+      kind: runbook
+      owner: platform
+      updated: "2026-11-14"
+      keywords: [pooler, pgbouncer, session, transaction, scope, set, connections]
+      lines:
+      - Copperline runs an internal pooler in front of every production Postgres, including policy-db.
+      - A pooler may run in session or transaction mode, and the platform may switch modes to protect the database. Clients are not restarted and must not assume a mode.
+      - "A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter."
+      - If a service needs a per-client setting that lasts, it must ask for it on every transaction or own a session-pooled connection.
+      - "Reference: pgbouncer.org/features.html and pgbouncer.org/config.html."
+    - id: kb-key-rotation
+      title: "Runbook 9: rotating provider keys"
+      kind: runbook
+      owner: integrations
+      updated: "2026-10-02"
+      keywords: [key, rotation, provider, credential, restart, grace]
+      lines:
+      - Create the replacement key first, move every service to it, verify the calls, then revoke the old key.
+      - A rotation with no grace period refuses calls from any process that started before it.
+      - Services read their provider key once, when the process starts. A restart is what moves a service to a new key.
+      - Provider A and provider B both publish this order; follow it even when the old key is said to be compromised.
+      - "Reference: platform.claude.com/docs/en/api-keys and developers.openai.com/api/docs/guides/production-best-practices."
+    - id: kb-task-schema
+      title: "Task schema v2: the tier field"
+      kind: note
+      owner: ai-platform
+      updated: "2026-11-28"
+      keywords: [schema, task, tier, model_tier, reader, default, avro]
+      lines:
+      - Tasks on the queue carry a tier field that says which model class should answer them.
+      - Schema v2 renames model_tier to tier. A reader that still expects the old name does not find it.
+      - Under the reader/writer rule the reader then uses the default from its own schema. Ours is economy, which is right for most tasks and wrong for plan work.
+      - Every reader must be on schema v2 before a writer starts sending v2 tasks.
+      - "Reference: avro.apache.org/docs/1.11.1/specification/#schema-resolution."
+    - id: kb-routing-policy
+      title: "Routing policy: tiers, floors and plan work"
+      kind: policy
+      owner: ai-platform
+      updated: "2026-12-01"
+      keywords: [policy, tier, floor, premium, plan, review, step-up, step-down]
+      lines:
+      - Three tiers. Premium is the most careful and the most expensive; standard is the default; economy is for bulk, low-risk work.
+      - Floors come from the paths a session touches, never from task text. Plan and review work floors at premium.
+      - Step-up on two consecutive tool errors. Step-down after a clean streak, never below the floor.
+      - Every turn leaves one decision record, and /route explains the latest decisions.
+      - Plan and review work is measured on the idempotency rule and the ledger entry it touches; the model that answered is shown beside the review.
+    - id: kb-oncall
+      title: "On call: what to read first"
+      kind: faq
+      owner: platform
+      updated: "2026-10-19"
+      keywords: [oncall, dashboard, queue, breaker, provider, release, audit]
+      lines:
+      - The platform dashboard has the runner log, the queue depth and the breaker state.
+      - The policy audit log has policy, key-rotation, pooler and release changes with who made them.
+      - The cost board has the tier mix; decision records are in the trace store.
+      - A wrong model choice pages nobody. If the complaint is about the quality of answers, start with the cost board and the decision records, not the pager.
+    card:
+      purpose: The platform team's runbooks, policies and notes, searchable from the workbench and the on-call terminal.
+      owner: platform
+      quirks:
+      - The handbook keeps the documented practice. What a service actually does can differ from it.
+      - A document is marked deprecated rather than deleted, so an old runbook can still be found.
 connectors:
 - id: c-workbench-gateway
   from: workbench.out

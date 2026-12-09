@@ -1,8 +1,8 @@
 # Public half: "The field Pi stopped reading".
-# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the task schema changes at 12:30.
+# World: software/copperline-probe (v1.5.0). Virtual t=0 is 07:00; the task schema changes at 12:30.
 id: copperline-pi-schema
-version: 1.0.3
-world: {id: software/copperline-probe, version: 1.4.2}
+version: 1.0.4
+world: {id: software/copperline-probe, version: 1.5.0}
 title: The field Pi stopped reading
 clock_origin: "2026-12-09T07:00:00Z"
 brief:
@@ -159,6 +159,12 @@ evidence:
       params:
         sender: "#releases"
         text: "copperline-code 5.9.2 rolled out: the review panel shows the model that answered, and the diff view is faster."
+  - id: ev-schema-note
+    component_id: handbook
+    kind: log
+    title: "Handbook: Task schema v2, the tier field"
+    available_from: {t_virtual_ms: 0}
+    generator: {name: kb.doc, params: {component_id: handbook, doc_id: kb-task-schema}}
   - id: ev-runner-log
     component_id: runner
     kind: log

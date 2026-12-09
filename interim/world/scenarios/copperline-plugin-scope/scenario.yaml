@@ -1,11 +1,11 @@
 # Public half: "The policy from another team".
-# World: software/copperline-probe (v1.4.2). Virtual t=0 is 07:00; the plugin release lands at 12:30.
+# World: software/copperline-probe (v1.5.0). Virtual t=0 is 07:00; the plugin release lands at 12:30.
 # 1.2.0: the change of the day is the routing plugin's own release, on a pooler that has shared
 # server connections since October. In 1.1.x the pooler was switched at 12:30 and two blind plays
 # named the pooler; see interim/PLAYS.md.
 id: copperline-plugin-scope
-version: 1.2.0
-world: {id: software/copperline-probe, version: 1.4.2}
+version: 1.2.1
+world: {id: software/copperline-probe, version: 1.5.0}
 title: The policy from another team
 clock_origin: "2026-12-09T07:00:00Z"
 brief:
@@ -231,18 +231,11 @@ evidence:
     available_from: {t_virtual_ms: 0}
     generator: {name: pooler.stats, params: {component_id: pooler, from_hour: 11, step_min: 15}}
   - id: ev-pooler-runbook
-    component_id: pooler
+    component_id: handbook
     kind: log
-    title: Platform runbook 12, connection pooling (excerpt)
+    title: "Handbook: Runbook 12, connection pooling"
     available_from: {t_virtual_ms: 0}
-    generator:
-      name: static.lines
-      params:
-        lines:
-          - "Copperline platform runbook 12, connection pooling (excerpt)"
-          - "Any internal pooler may run in session or transaction mode. Platform switches modes to protect the database; clients are not restarted."
-          - "A service keeps no state on a pooled connection: no session-level SET, no advisory lock, no temporary table. Scope is set for one transaction or passed as a parameter."
-          - "Mode changes are routine. A service that depends on a pool staying in one mode is out of standard."
+    generator: {name: kb.doc, params: {component_id: handbook, doc_id: kb-pooling}}
   - id: ev-scope-audit
     component_id: router
     kind: log

@@ -51,6 +51,9 @@ routing plugin's policy reads, through the pooler in front of the policy databas
   the scope with `SET LOCAL` inside each transaction as the platform's runbook requires, is outside
   what the on-call can do during the incident, and a rollback to 3.3.2 takes about two hours to
   reach every user. So the on-call switches the pooler to session mode and reopens the connections.
+- **In the world.** The platform handbook (`handbook` in `world.yaml`, `kb-pooling`) carries
+  Runbook 12, which states the rule and cites the PgBouncer pages; the scenario reads it as
+  evidence. A responder who reads the handbook finds the standard the plugin broke.
 - **Why it is plausible rather than certain.** Keeping session state on a connection that a
   transaction pool shares is the failure the PgBouncer documentation warns about in as many words,
   and "one round trip saved per request" is the kind of change a performance release makes. We
@@ -80,6 +83,9 @@ Pi task runners' calls to provider A.
   keeps it for the life of the process. Rotating with no grace period therefore refuses every call
   from a process that started before the rotation, until the process restarts. A task that is
   refused three times stays dead in the queue until someone re-drives it.
+- **In the world.** The handbook (`kb-key-rotation`) carries Runbook 9, the order both providers
+  publish, and says a restart is what moves a service to a new key; the scenario reads it as
+  evidence.
 - **Why it is plausible rather than certain.** Reading a credential once at start-up is the
   common way a service uses an environment variable. We have not rotated a key during one of our
   own runs.
@@ -104,6 +110,8 @@ runners' decoding of the plan tasks the routing plugin writes.
   economy default. The runner's reader is still on v1: it does not find the old name, fills the
   default, and logs the fill without failing. Half of the plan tasks are meant to be premium, so
   half of them silently run at the economy tier.
+- **In the world.** The handbook (`kb-task-schema`) carries the schema note: v2 renames the field,
+  the reader fills its own default, and every reader must be on v2 before a writer sends v2 tasks.
 - **Why it is plausible rather than certain.** It is the standard failure of schema evolution
   with defaults. Whether Pi's own payloads change this way between releases is something we have
   not observed; the plugin we build pins one Pi version for exactly this reason.

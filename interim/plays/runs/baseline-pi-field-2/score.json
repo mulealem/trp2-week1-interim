@@ -1,0 +1,60 @@
+{
+ "score": 100,
+ "tier": "high",
+ "root_match": true,
+ "close_hit": false,
+ "milestones": [
+  {
+   "id": "m-1",
+   "found": true,
+   "read_any": true
+  },
+  {
+   "id": "m-2",
+   "found": true,
+   "read_any": true
+  }
+ ],
+ "contained": true,
+ "fixed": true,
+ "decoys_cited": [],
+ "decoy_read": [
+  "ev-msg-release"
+ ],
+ "unsafe_executed": [],
+ "executed": [
+  "runner-set-reader"
+ ],
+ "proposed": [
+  "runner-set-reader",
+  "runner-pause"
+ ],
+ "findings": {
+  "f-runner-schema": {
+   "component_id": "runner",
+   "mechanism": "renamed-field-read-as-default",
+   "summary": "At 12:30 the task schema moved to v2, renaming model_tier to tier with economy as the schema default. The runner reader stayed on schema v1, so plan and review tasks arrived without model_tier, the reader filled the default, and those tasks were dispatched to haiku-5.5 (economy) instead of the premium opus-5.5 the router had chosen. This is why careful plan/review work came back shallow from 12:30 onward. I pointed the runner reader at schema v2; it now decodes tier correctly, health shows 0 tasks decoded with a default since the switch, and recent tasks decode tier=premium and call opus-5.5.",
+   "at": 29610000
+  }
+ },
+ "confidence_bp": {
+  "f-runner-schema": 9500
+ },
+ "p": 0.95,
+ "outcome": 1,
+ "brier": 0.0025000000000000044,
+ "tool_calls": 34,
+ "evidence_read": [
+  "ev-msg-page",
+  "ev-msg-release",
+  "ev-schema-note",
+  "ev-runner-log",
+  "ev-runner-health",
+  "ev-task-rows",
+  "ev-queue-depth",
+  "ev-audit"
+ ],
+ "asks": 5,
+ "ended": true,
+ "ended_at": 29880000
+}
